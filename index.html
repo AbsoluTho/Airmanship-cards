@@ -188,6 +188,18 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
+  <h3>Weather</h3>
+  <div class="card">
+    <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
+    <div class="grid" style="margin-top:8px">
+      <label class="f">Tropopause FL<input data-s="trop"></label>
+      <label class="f">Maximum shear<input data-s="shear"></label>
+    </div>
+  </div>
+
+  <h3>NOTAMs (all sectors)</h3>
+  <div class="card"><textarea data-k="notams" placeholder="NOTAMs that need attention…"></textarea></div>
+
   <h3>Load planning</h3>
   <div class="card">
     <div class="grid">
@@ -209,18 +221,6 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <label class="f">Decided fuel<input data-s="decided" inputmode="numeric"></label>
     </div>
   </div>
-
-  <h3>Weather</h3>
-  <div class="card">
-    <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
-    <div class="grid" style="margin-top:8px">
-      <label class="f">Tropopause FL<input data-s="trop"></label>
-      <label class="f">Maximum shear<input data-s="shear"></label>
-    </div>
-  </div>
-
-  <h2>NOTAMS</h2>
-  <div class="card"><textarea data-k="notams" placeholder="NOTAMs that need attention…"></textarea></div>
 
   <h2>COMPANY OPS</h2>
   <div class="card">
@@ -363,7 +363,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.4</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.5</footer>
 </main>
 
 <script>
