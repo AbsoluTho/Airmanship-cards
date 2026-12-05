@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airmanship Cards</title>
+<meta name="theme-color" content="#0B1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cards">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#E8EDF1; --surface:#F6F8FA; --sunk:#DCE3E9; --ink:#0E1A25; --ink2:#465868; --ink3:#66788A;
+  --line:#C3CED8; --accent:#0A5F92; --accent-soft:#D1E5F1; --on-accent:#FFFFFF;
+  --ok:#1B7A4A; --ok-soft:#D3EADB; --bad:#B02A20; --bad-soft:#F6D8D4;
+  --purple:#3b3a8f; --yellow:#f2e33a;
+  --f-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1117; --surface:#131C24; --sunk:#0F171E; --ink:#E3EAF0; --ink2:#9BADBC; --ink3:#7A8C9B;
+  --line:#263543; --accent:#5DB7E8; --accent-soft:#16303F; --on-accent:#08202F;
+  --ok:#4CC38A; --ok-soft:#14301F; --bad:#FF7A70; --bad-soft:#3B1815; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1117; --surface:#131C24; --sunk:#0F171E; --ink:#E3EAF0; --ink2:#9BADBC; --ink3:#7A8C9B;
+  --line:#263543; --accent:#5DB7E8; --accent-soft:#16303F; --on-accent:#08202F;
+  --ok:#4CC38A; --ok-soft:#14301F; --bad:#FF7A70; --bad-soft:#3B1815; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:env(safe-area-inset-top) 0 0}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);max-width:1000px;margin:0 auto;padding:0 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:13px 14px 10px;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;
+  font:600 17px/1 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding:8px 16px 80px;max-width:1000px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+h2{font:700 26px/1.05 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);
+  margin:26px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--accent)}
+h3{font:600 15px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:18px 0 6px}
+.sub{font:400 13px/1.5 var(--f-mono);color:var(--ink3)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px;margin:10px 0}
+ul.rem{margin:4px 0;padding-left:20px}
+ul.rem li{margin:4px 0}
+ul.rem ul{padding-left:18px;list-style:circle}
+ul.rem ul ul{list-style:square}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font:600 12px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+label.f input,textarea{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
+  border-radius:3px;font:500 16px/1.4 var(--f-mono);letter-spacing:0;text-transform:none}
+textarea{min-height:120px;resize:vertical;display:block}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.chk{display:flex;align-items:center;gap:10px;font:600 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:32px}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);border-radius:3px;cursor:pointer;font:600 14px/1 var(--f-display);letter-spacing:.07em;text-transform:uppercase}
+.btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.add{border-style:dashed;color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.seg .btn{flex:1;border:0;border-right:1px solid var(--line);border-radius:0}
+.seg .btn:last-child{border-right:0}
+.sectors{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:3px solid var(--accent);margin:6px 0 2px}
+.sectors .btn{border:0;border-radius:0;flex-direction:column;gap:3px;min-height:52px}
+.sectors .btn small{font:400 11px var(--f-mono);letter-spacing:0;opacity:.85}
+.calc{margin-top:12px;padding:10px 12px;border-radius:3px;background:var(--ok-soft);border-left:3px solid var(--ok);
+  display:flex;justify-content:space-between;align-items:baseline;font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.calc #ulv{font:600 17px var(--f-mono);letter-spacing:0;color:var(--ok)}
+.calc.neg{background:var(--bad-soft);border-left-color:var(--bad)}.calc.neg #ulv{color:var(--bad)}
+details.mel{background:var(--sunk);border:1px solid var(--line);border-radius:3px;margin:8px 0}
+details.mel summary{padding:11px 12px;cursor:pointer;font:600 15px var(--f-display);letter-spacing:.07em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
+details.mel summary::-webkit-details-marker{display:none}
+details.mel .in{padding:0 12px 12px}
+.na{opacity:.35;pointer-events:none}
+.auto{font:500 14px/1.6 var(--f-mono);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);padding:8px 12px;border-radius:3px;margin:6px 0}
+.auto .k{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
+.note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:3px;background:var(--surface);font-size:14px}
+.note b{flex:none;font:700 10px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border-radius:2px;background:var(--accent-soft);color:var(--accent);margin-top:3px}
+.note ul.rem{margin-top:2px}
+.pa{color:var(--accent);font-style:italic}
+.js-item{margin:14px 0;padding-left:34px;position:relative}
+.js-item .t{font:700 18px/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.js-item .n{position:absolute;left:0;width:26px;text-align:right;color:var(--accent)}
+.js-item ul.rem{margin:2px 0}
+h2 + .sub{margin:-2px 0 8px}
+/* Paper briefing copies */
+.paper{background:#fff;color:#111;border-radius:3px;padding:10px;margin:14px 0;font:14px/1.4 Arial,Helvetica,sans-serif}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed}
+.paper th,.paper td{border:1px solid #222;padding:6px;vertical-align:top}
+.paper .ttl{background:var(--purple);color:#fff;font-size:20px;text-align:center;letter-spacing:.04em;padding:8px}
+.paper .yl{background:var(--yellow);color:#111;text-align:center;font-weight:600}
+.paper .g1{background:#b9bcd6}.paper .g2{background:#8f93ad}
+.paper .stp{text-align:center}
+.paper .ctr{text-align:center;text-transform:uppercase}
+.paper ul{margin:2px 0 0;padding-left:18px}
+.paper .emg{border:2px solid #222;margin-top:14px}
+.paper .emg .yl{border-bottom:2px solid #222;padding:6px}
+.paper .emg .bd{padding:10px}
+.paper .emg p{margin:0 0 12px}
+.paper .thr{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #222;margin-top:14px}
+.paper .thr>div{border:1px solid #222}
+.paper .thr .yl{padding:5px;border-bottom:1px solid #222}
+.paper .thr ul{padding:6px 6px 6px 22px;margin:0}
+@media(min-width:640px){.paper .thr{grid-template-columns:repeat(4,1fr)}}
+footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
+</style>
+</head>
+<body>
+<header>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-p="dispatch">DISPATCH</button>
+    <button class="tab" data-p="cabin">CABIN</button>
+    <button class="tab" data-p="jumpseat">JUMPSEAT</button>
+    <button class="tab" data-p="departure">DEPARTURE</button>
+    <button class="tab" data-p="arrival">ARRIVAL</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= DISPATCH ================= -->
+<section class="page on" id="p-dispatch">
+  <h2>LEGALITY</h2>
+  <div class="card">
+    <div class="sub">Documents</div>
+    <ul class="rem">
+      <li>License</li>
+      <li>Medical</li>
+      <li>ELP</li>
+      <li>FlySmart update</li>
+      <li>POI boarding pass</li>
+    </ul>
+  </div>
+
+  <h2>TECHNICAL CONDITION</h2>
+  <div class="card">
+    <div class="grid">
+      <label class="f">A/C registration<input data-k="reg" placeholder="HZ-"></label>
+      <label class="f">Stand / position<input data-k="stand"></label>
+    </div>
+    <h3>MEL / CDL</h3>
+    <div class="row">
+      <button class="btn" id="melNa">NA</button>
+      <button class="btn add" id="melAdd">+ Add MEL / CDL</button>
+    </div>
+    <div id="melList"></div>
+    <h3>OEB</h3>
+    <div class="row"><button class="btn" id="oebNa">NA</button></div>
+    <label class="f" id="oebWrap" style="margin-top:8px">OEB<input data-k="oeb"></label>
+  </div>
+
+  <h2>SECTORS</h2>
+  <div class="sectors" id="secBtns"></div>
+
+  <h3>Route planning</h3>
+  <div class="card">
+    <div class="grid">
+      <div><label class="f">Origin<input data-s="orig" placeholder="ICAO"></label>
+        <label class="chk"><input type="checkbox" data-s="origSp">Special airport</label></div>
+      <div><label class="f">Destination<input data-s="dest" placeholder="ICAO"></label>
+        <label class="chk"><input type="checkbox" data-s="destSp">Special airport</label></div>
+      <label class="f">Flight time<input data-s="time" placeholder="1:34"></label>
+      <label class="f">Flight level<input data-s="fl" placeholder="FL350"></label>
+      <label class="f">Ground distance (NM)<input data-s="gd" inputmode="numeric"></label>
+      <label class="f">Air distance (NM)<input data-s="ad" inputmode="numeric"></label>
+      <label class="f">Highest MSA (ft)<input data-s="msa" inputmode="numeric" placeholder="7800"></label>
+    </div>
+    <div class="note"><b>NOTE</b><div>Some longer flights may require checks of:
+      <ul class="rem"><li>Overflight permits</li><li>GPS interference</li><li>Escape routes</li></ul></div></div>
+  </div>
+
+  <h3>Alternates</h3>
+  <div class="card">
+    <div class="grid">
+      <div><label class="f">Alternate 1<input data-s="alt1" placeholder="ICAO"></label>
+        <label class="f" style="margin-top:8px">Flight time<input data-s="alt1t"></label>
+        <label class="chk"><input type="checkbox" data-s="alt1Sp">Special airport</label></div>
+      <div><label class="f">Alternate 2<input data-s="alt2" placeholder="ICAO"></label>
+        <label class="f" style="margin-top:8px">Flight time<input data-s="alt2t"></label>
+        <label class="chk"><input type="checkbox" data-s="alt2Sp">Special airport</label></div>
+    </div>
+  </div>
+
+  <h3>Load planning</h3>
+  <div class="card">
+    <div class="grid">
+      <label class="f">PAX (total)<input data-s="pax" inputmode="numeric"></label>
+      <label class="f">Total fuel (kg)<input data-s="fuel" inputmode="numeric"></label>
+      <label class="f">TOM (kg)<input data-s="tom" inputmode="numeric"></label>
+      <label class="f">RTOM (kg)<input data-s="rtom" inputmode="numeric"></label>
+      <label class="f">Landing weight (kg)<input data-s="lw" inputmode="numeric"></label>
+    </div>
+    <div class="calc" id="ul"><span>UNDERLOAD</span><span id="ulv">—</span></div>
+  </div>
+
+  <h3>Fuel planning</h3>
+  <div class="card">
+    <div class="grid3">
+      <label class="f">Total fuel<input data-s="fuel" inputmode="numeric"></label>
+      <label class="f">Of which extra<input data-s="extra" inputmode="numeric"></label>
+      <label class="f">Decided fuel<input data-s="decided" inputmode="numeric"></label>
+    </div>
+  </div>
+
+  <h2>WEATHER</h2>
+  <div class="card">
+    <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
+    <div class="grid" style="margin-top:8px">
+      <label class="f">Tropopause FL<input data-k="trop"></label>
+      <label class="f">Maximum shear<input data-k="shear"></label>
+    </div>
+  </div>
+
+  <h2>NOTAMS</h2>
+  <div class="card"><textarea data-k="notams" placeholder="NOTAMs that need attention…"></textarea></div>
+
+  <h2>COMPANY OPS</h2>
+  <div class="card">
+    <ul class="rem">
+      <li>Special airports: PIC is PF</li>
+      <li>Fuel tankering</li>
+      <li>Two alternate requirements</li>
+      <li>INOP NAVAID</li>
+      <li>Airport specification
+        <ul><li>Curfew</li><li>RFFS</li><li>ACN/PCN</li><li>Special airport</li><li>TIBA OPS</li><li>ADNC</li></ul></li>
+      <li>Aircraft specification
+        <ul><li>HZ-FAL
+          <ul><li>QFE</li><li>Tailwind</li><li>FAP</li></ul></li></ul></li>
+    </ul>
+  </div>
+
+  <h2>RELEASE</h2>
+  <div class="card"><ul class="rem"><li>Sign dispatch release</li></ul></div>
+
+  <div class="row" style="margin-top:24px"><button class="btn danger" id="reset">Clear all (new duty)</button></div>
+</section>
+
+<!-- ================= CABIN ================= -->
+<section class="page" id="p-cabin">
+  <h2>CABIN CREW BRIEFING</h2>
+  <div class="card">
+    <ul class="rem"><li>Is everyone fit for duty?</li><li>Documents OK</li><li>Names and positions</li></ul>
+  </div>
+  <h3>Aircraft</h3>
+  <div class="auto" id="cAc"></div>
+  <h3>Sectors</h3>
+  <div id="cSec"></div>
+  <h3>Refueling operation</h3>
+  <div class="card"><ul class="rem"><li>Refueling sectors</li><li>Tankering sectors</li><li>Refueling with PAX</li></ul></div>
+  <h3>Taxi times</h3>
+  <div class="card" id="cTaxi"></div>
+  <h3>Expected weather and turbulence</h3>
+  <div class="auto" id="cWx"></div>
+  <h3>Special requirements</h3>
+  <div class="card">
+    <ul class="rem">
+      <li>Hijack code</li>
+      <li>Cockpit entry procedure</li>
+      <li>Unruly passenger</li>
+      <li>Emergency procedures
+        <ul>
+          <li>RTO: <span class="pa">"Attention, crew at stations"</span></li>
+          <li><span class="pa">"Evacuate, evacuate"</span></li>
+          <li><span class="pa">"Cabin crew and passengers, remain seated"</span></li>
+        </ul></li>
+    </ul>
+  </div>
+  <div class="card"><ul class="rem"><li>Questions?</li></ul></div>
+  <div class="note"><b>NOTE</b><div>On a GACA check, the GACA inspector will assist us with the evacuation outside the aircraft.</div></div>
+</section>
+
+<!-- ================= JUMPSEAT ================= -->
+<section class="page" id="p-jumpseat">
+  <h2>JENO</h2>
+  <div class="sub">Jumpseat · Emergency equipment · No smoking · Oxygen</div>
+  <div class="js-item"><div class="t"><span class="n">1.</span>JUMPSEAT</div>
+    Serviceable. Seatbelt and harness fastened when seated.</div>
+  <div class="js-item"><div class="t"><span class="n">2.</span>EMERGENCY EQUIPMENT</div>
+    To your right:
+    <ul class="rem"><li>Fire extinguisher</li><li>Crash axe</li><li>PBE</li><li>Flashlight</li><li>Fire gloves</li><li>Oxygen masks</li></ul>
+    Life vest under the jumpseat.</div>
+  <div class="js-item"><div class="t"><span class="n">3.</span>NO SMOKING</div>Non-smoking flight.</div>
+  <div class="js-item"><div class="t"><span class="n">4.</span>OXYGEN</div>
+    Quantity on ECAM memo. Slide seat right, open compartment, second set of masks. Check masks.</div>
+
+  <h2>SECS</h2>
+  <div class="sub">Seatbelts · Entry and exit · Conduct · Safety</div>
+  <div class="js-item"><div class="t"><span class="n">5.</span>SEATBELTS</div>Fastened while seated.</div>
+  <div class="js-item"><div class="t"><span class="n">6.</span>ENTRY AND EXIT</div>
+    <ul class="rem"><li>Cockpit door (quick-access panel in lower section)</li><li>Two sliding windows</li><li>Escape ropes</li></ul></div>
+  <div class="js-item"><div class="t"><span class="n">7.</span>CONDUCT</div>Don't touch controls. Sterile cockpit: safety matters only.</div>
+  <div class="js-item"><div class="t"><span class="n">8.</span>SAFETY</div>Tell us immediately about any hazard.</div>
+
+  <h2>CLOSING</h2>
+  <div class="js-item"><div class="t"><span class="n">9.</span>UNDERSTOOD?</div>Anything to add?</div>
+  <div class="js-item"><div class="t"><span class="n">10.</span>GACA / EVACUATION</div>Reflective vest. Move passengers at least 50 metres away.</div>
+</section>
+
+<!-- ================= DEPARTURE ================= -->
+<section class="page" id="p-departure">
+  <div class="paper">
+    <table><colgroup><col style="width:50px"><col><col></colgroup>
+      <tr><td class="ttl" colspan="3">DEPARTURE BRIEFING</td></tr>
+      <tr><th class="yl stp">STEP</th><th class="yl">PF</th><th class="yl">PM</th></tr>
+      <tr class="g2"><td class="stp">1</td><td colspan="2" style="text-align:center">Cockpit door closed - Establish a distraction-free environment</td></tr>
+      <tr class="g1"><td class="stp">2a</td><td></td><td>Plan<ul>
+        <li>T.O RWY (Intersection)</li><li>SID designator</li><li>First cleared altitude</li>
+        <li>MSA/MORA for climb trajectory</li><li>Extra fuel and time</li></ul></td></tr>
+      <tr class="g2"><td class="stp">2b</td><td>Plan<ul>
+        <li>Hotspots of planned taxi route</li><li>Stop margin for RTO</li><li>EOSID</li>
+        <li>Return/diversion considerations</li><li>Special operations</li><li>Non-standard operation</li></ul></td><td></td></tr>
+      <tr class="g1"><td class="stp">3a</td><td></td><td style="text-align:center">Identified THREATS</td></tr>
+      <tr class="g2"><td class="stp">3b</td><td style="text-align:center">Identified THREATS</td><td></td></tr>
+      <tr class="g1"><td class="stp">4</td><td colspan="2" class="ctr">Mitigations</td></tr>
+      <tr class="g2"><td class="stp">5</td><td colspan="2" class="ctr">Miscellaneous</td></tr>
+    </table>
+
+    <div class="emg">
+      <div class="yl">EMERGENCY BRIEFING</div>
+      <div class="bd">
+        <p><b>For any failure before V1:</b><br>CAPT will call "STOP" or "GO"</p>
+        <p><b>In case of failure after V1:</b><br>continue TO, no actions before 400 ft AGL except gear up<br>reaching 400 ft AGL, ECAM actions</p>
+        <p><b>Reaching EO ACC altitude:</b></p>
+        <ul style="margin-bottom:12px">
+          <li>If the engine is secure, level off, accelerate and clean up</li>
+          <li>Otherwise continue climbing until the engine is secure (but not above EO maximum acceleration altitude)</li>
+        </ul>
+        <p><b>At green dot:</b> OP CLB, MCT, resume ECAM, acceleration flow pattern, status</p>
+        <p style="margin:0"><b>ENG OUT routing:</b> EOSID, SID, radar vector, immediate return.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARRIVAL ================= -->
+<section class="page" id="p-arrival">
+  <div class="paper">
+    <table><colgroup><col style="width:50px"><col><col></colgroup>
+      <tr><td class="ttl" colspan="3">ARRIVAL BRIEFING</td></tr>
+      <tr><th class="yl stp">STEP</th><th class="yl">PF</th><th class="yl">PM</th></tr>
+      <tr class="g2"><td class="stp">1</td><td colspan="2" style="text-align:center">Set an environment with no distraction</td></tr>
+      <tr class="g1"><td class="stp">2a</td><td></td><td>Plan<ul>
+        <li>Arrival/transition designator</li><li>MORA/MOCA/MSA for planned trajectory</li><li>STAR</li>
+        <li>Runway and type of approach</li><li>Approach minimum</li><li>Go-around trajectory</li><li>Extra fuel and time</li></ul></td></tr>
+      <tr class="g2"><td class="stp">2b</td><td>Plan<ul>
+        <li>Guidance for approach</li><li>Landing flaps setting</li><li>Stop margin</li><li>Use of reverse thrust</li>
+        <li>Use of autobrake</li><li>Planned runway exit</li><li>Hotspots for taxi-in</li><li>Special operation</li><li>Non-standard operation</li></ul></td><td></td></tr>
+      <tr class="g1"><td class="stp">3a</td><td></td><td style="text-align:center">Identified THREATS</td></tr>
+      <tr class="g2"><td class="stp">3b</td><td style="text-align:center">Identified THREATS</td><td></td></tr>
+      <tr class="g1"><td class="stp">4</td><td colspan="2" class="ctr">Mitigations</td></tr>
+      <tr class="g2"><td class="stp">5</td><td colspan="2" class="ctr">Miscellaneous</td></tr>
+    </table>
+
+    <div class="thr"><div><div class="yl">AIRPORT</div><ul><li>Congestion</li><li>Construction</li><li>Hotspots</li><li>Infrastructure</li><li>Runway condition</li></ul></div><div><div class="yl">ATC</div><ul><li>Challenging restrictions</li><li>Language</li><li>Phraseology</li><li>Short term changes of clearance</li></ul></div><div><div class="yl">AIRCRAFT</div><ul><li>MEL/CDL</li><li>Aircraft defects</li><li>Supplementary procedures that are not routine</li></ul></div><div><div class="yl">ENVIRONMENT</div><ul><li>Low visibility</li><li>Approach/runway lighting</li><li>Runway contamination</li></ul></div><div><div class="yl">WEATHER</div><ul><li>Windshear</li><li>Convective weather</li><li>Cold weather</li><li>Precipitation</li><li>Unreliable weather reports</li></ul></div><div><div class="yl">OPERATIONS</div><ul><li>Schedule pressure</li><li>Delays</li><li>Late crew</li><li>Load issues</li></ul></div><div><div class="yl">CREW</div><ul><li>Fatigue</li><li>Low experience</li><li>Complacency</li><li>Distraction</li><li>Training</li><li>Crew that is not standard</li></ul></div><div><div class="yl">TERRAIN</div><ul><li>High terrain</li><li>Unfamiliar environment</li><li>Complex visual approach</li></ul></div></div>
+  </div>
+</section>
+
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.0</footer>
+</main>
+
+<script>
+(function(){
+const KEY='airmanship-dispatch-v1';
+const blankSector=()=>({});
+const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',trop:'',shear:'',notams:'',
+  sectors:[blankSector(),blankSector(),blankSector(),blankSector()],cur:0});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+if(!S.sectors||S.sectors.length!==4)S.sectors=blank().sectors;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isNaN(n)?null:n};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+// Tabs
+$$('.tab').forEach(b=>b.onclick=()=>{
+  $$('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
+  if(b.dataset.p==='cabin')renderCabin();
+  window.scrollTo(0,0);
+});
+
+// Global fields
+$$('[data-k]').forEach(el=>{
+  el.value=S[el.dataset.k]||'';
+  el.addEventListener('input',()=>{S[el.dataset.k]=el.value;save()});
+});
+
+// Sector fields
+const sec=()=>S.sectors[S.cur];
+function loadSector(){
+  $$('[data-s]').forEach(el=>{
+    const v=sec()[el.dataset.s];
+    if(el.type==='checkbox')el.checked=!!v; else el.value=v||'';
+  });
+  calcUL(); renderSecBtns();
+}
+$$('[data-s]').forEach(el=>{
+  const ev=el.type==='checkbox'?'change':'input';
+  el.addEventListener(ev,()=>{
+    const k=el.dataset.s;
+    sec()[k]=el.type==='checkbox'?el.checked:el.value;
+    if(el.type!=='checkbox')$$(`[data-s="${k}"]`).forEach(o=>{if(o!==el)o.value=el.value});
+    save(); calcUL();
+    if(k==='orig'||k==='dest')renderSecBtns();
+  });
+});
+function filled(s){return !!(s.orig||s.dest)}
+function renderSecBtns(){
+  $('#secBtns').innerHTML=S.sectors.map((s,i)=>
+    `<button class="btn ${i===S.cur?'on':''}" data-i="${i}">S${i+1}<small>${filled(s)?esc((s.orig||'----')+'-'+(s.dest||'----')):'&nbsp;'}</small></button>`).join('');
+  $$('#secBtns .btn').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;save();loadSector()});
+}
+function calcUL(){
+  const t=num(sec().tom), r=num(sec().rtom), box=$('#ul');
+  if(t===null||r===null){$('#ulv').textContent='—';box.classList.remove('neg');return}
+  const u=r-t; $('#ulv').textContent=fmt(u)+' kg'; box.classList.toggle('neg',u<0);
+}
+
+// MEL / CDL
+function renderMel(){
+  $('#melNa').classList.toggle('on',!!S.melNa);
+  $('#melAdd').style.display=(S.melNa||S.mel.length>=3)?'none':'';
+  $('#melList').classList.toggle('na',!!S.melNa);
+  $('#melList').innerHTML=S.mel.map((m,i)=>`
+    <details class="mel" ${m.open!==false?'open':''} data-i="${i}">
+      <summary><span>MEL/CDL ${i+1}${m.num?': '+esc(m.num):''}${m.cat?' (Cat '+esc(m.cat)+')':''}${m.o?' (O)':''}</span><span>▾</span></summary>
+      <div class="in">
+        <div class="grid">
+          <label class="f">MEL / CDL number<input data-m="num" value="${esc(m.num)}"></label>
+          <div><div class="sub" style="font-size:12px">Category</div>
+            <div class="seg" style="margin-top:4px">${['A','B','C'].map(c=>`<button class="btn ${m.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div></div>
+        </div>
+        <label class="f" style="margin-top:8px">Title<input data-m="title" value="${esc(m.title)}"></label>
+        <div class="row" style="margin-top:8px;justify-content:space-between">
+          <label class="chk" style="margin:0"><input type="checkbox" data-m="o" ${m.o?'checked':''}>(O) operational procedure</label>
+          <button class="btn danger" data-del>Remove</button>
+        </div>
+      </div>
+    </details>`).join('');
+  $$('#melList details').forEach(d=>{
+    const i=+d.dataset.i, m=S.mel[i];
+    d.addEventListener('toggle',()=>{m.open=d.open;save()});
+    d.querySelectorAll('[data-m]').forEach(el=>{
+      el.addEventListener(el.type==='checkbox'?'change':'input',()=>{
+        m[el.dataset.m]=el.type==='checkbox'?el.checked:el.value;save();
+        if(el.type==='checkbox')renderMel(); else updSummary(d,m,i);
+      });
+    });
+    d.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{m.cat=m.cat===b.dataset.cat?'':b.dataset.cat;save();renderMel()});
+    d.querySelector('[data-del]').onclick=()=>{S.mel.splice(i,1);save();renderMel()};
+  });
+}
+function updSummary(d,m,i){d.querySelector('summary span').textContent=`MEL/CDL ${i+1}${m.num?': '+m.num:''}${m.cat?' (Cat '+m.cat+')':''}${m.o?' (O)':''}`}
+$('#melNa').onclick=()=>{S.melNa=!S.melNa;save();renderMel()};
+$('#melAdd').onclick=()=>{if(S.mel.length<3){S.mel.forEach(m=>m.open=false);S.mel.push({open:true});save();renderMel()}};
+
+// OEB
+function renderOeb(){$('#oebNa').classList.toggle('on',!!S.oebNa);$('#oebWrap').classList.toggle('na',!!S.oebNa)}
+$('#oebNa').onclick=()=>{S.oebNa=!S.oebNa;save();renderOeb()};
+
+// Cabin
+function renderCabin(){
+  $('#cAc').innerHTML=`<div><span class="k">REG </span>${esc(S.reg)||'—'}</div><div><span class="k">STAND </span>${esc(S.stand)||'—'}</div>`;
+  const fs=S.sectors.map((s,i)=>({s,i})).filter(x=>filled(x.s));
+  $('#cSec').innerHTML=`<div class="auto"><span class="k">NUMBER OF SECTORS </span>${fs.length}</div>`+
+    fs.map(({s,i})=>`<div class="auto"><div><b>S${i+1} ${esc(s.orig||'----')} - ${esc(s.dest||'----')}</b></div>
+      <div><span class="k">Flight time </span>${esc(s.time)||'—'}</div>
+      <div><span class="k">Flight level </span>${esc(s.fl)||'—'}</div></div>`).join('');
+  $('#cTaxi').innerHTML=fs.length?fs.map(({s,i})=>`<div class="row" style="margin:6px 0">
+      <span style="width:120px;font-family:ui-monospace,monospace">S${i+1} ${esc(s.orig||'')}</span>
+      <div class="seg">${['Short','Normal','Long'].map(t=>`<button class="btn ${s.taxi===t?'on':''}" data-i="${i}" data-t="${t}">${t}</button>`).join('')}</div></div>`).join('')
+    :'<div class="sub">Fill in origin/destination in Dispatch first.</div>';
+  $$('#cTaxi [data-t]').forEach(b=>b.onclick=()=>{const s=S.sectors[+b.dataset.i];s.taxi=s.taxi===b.dataset.t?'':b.dataset.t;save();renderCabin()});
+  $('#cWx').innerHTML=`<div><span class="k">MAX SHEAR </span>${esc(S.shear)||'—'}</div>`;
+}
+
+// Reset
+$('#reset').onclick=()=>{
+  if(confirm('Clear all typed information?')){S=blank();save();location.reload()}
+};
+
+renderMel();renderOeb();loadSector();
+
+// Offline support
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+})();
+</script>
+</body>
+</html>
