@@ -55,6 +55,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font:600 12px/1.2 var(--f-dis
 label.f input,textarea{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
   border-radius:3px;font:500 16px/1.4 var(--f-mono);letter-spacing:0;text-transform:none}
 textarea{text-transform:none;min-height:120px;resize:vertical;display:block}
+.pfx{display:flex;align-items:stretch}
+.pfx>span{display:flex;align-items:center;padding:0 4px 0 10px;border:1px solid var(--line);border-right:0;border-radius:3px 0 0 3px;background:var(--sunk);font:500 16px var(--f-mono);letter-spacing:0;color:var(--ink)}
+.pfx input{border-left:0;border-radius:0 3px 3px 0;padding-left:0}
 input.bad{border-color:var(--bad);color:var(--bad)}
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .chk{display:flex;align-items:center;gap:10px;font:600 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:32px}
@@ -142,7 +145,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   <h2>TECHNICAL CONDITION</h2>
   <div class="card">
     <div class="grid">
-      <label class="f">A/C registration<input data-k="reg" placeholder="HZ-" autocapitalize="characters"></label>
+      <label class="f">A/C registration<span class="pfx"><span>HZ-</span><input data-k="reg" maxlength="3" autocapitalize="characters"></span></label>
       <label class="f">Stand / position<input data-k="stand"></label>
     </div>
     <h3>MEL / CDL</h3>
@@ -162,15 +165,15 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   <h3>Route planning</h3>
   <div class="card">
     <div class="grid">
-      <div><label class="f">Origin<input data-s="orig" placeholder="ICAO"></label>
+      <div><label class="f">Origin<input data-s="orig"></label>
         <label class="chk"><input type="checkbox" data-s="origSp">Special airport</label></div>
-      <div><label class="f">Destination<input data-s="dest" placeholder="ICAO"></label>
+      <div><label class="f">Destination<input data-s="dest"></label>
         <label class="chk"><input type="checkbox" data-s="destSp">Special airport</label></div>
-      <label class="f">Flight time<input data-s="time" data-time inputmode="numeric" placeholder="0134"></label>
-      <label class="f">Flight level<input data-s="fl" placeholder="FL350"></label>
+      <label class="f">Flight time<input data-s="time" data-time inputmode="numeric"></label>
+      <label class="f">Flight level<input data-s="fl"></label>
       <label class="f">Ground distance (NM)<input data-s="gd" inputmode="numeric"></label>
       <label class="f">Air distance (NM)<input data-s="ad" inputmode="numeric"></label>
-      <label class="f">Highest MSA (ft)<input data-s="msa" inputmode="numeric" placeholder="7800"></label>
+      <label class="f">Highest MSA (ft)<input data-s="msa" inputmode="numeric"></label>
     </div>
     <div class="note"><b>NOTE</b><div>Some longer flights may require checks of:
       <ul class="rem"><li>Overflight permits</li><li>GPS interference</li><li>Escape routes</li></ul></div></div>
@@ -179,11 +182,11 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   <h3>Alternates</h3>
   <div class="card">
     <div class="grid">
-      <div><label class="f">Alternate 1<input data-s="alt1" placeholder="ICAO"></label>
-        <label class="f" style="margin-top:8px">Flight time<input data-s="alt1t" data-time inputmode="numeric" placeholder="0134"></label>
+      <div><label class="f">Alternate 1<input data-s="alt1"></label>
+        <label class="f" style="margin-top:8px">Flight time<input data-s="alt1t" data-time inputmode="numeric"></label>
         <label class="chk"><input type="checkbox" data-s="alt1Sp">Special airport</label></div>
-      <div><label class="f">Alternate 2<input data-s="alt2" placeholder="ICAO"></label>
-        <label class="f" style="margin-top:8px">Flight time<input data-s="alt2t" data-time inputmode="numeric" placeholder="0134"></label>
+      <div><label class="f">Alternate 2<input data-s="alt2"></label>
+        <label class="f" style="margin-top:8px">Flight time<input data-s="alt2t" data-time inputmode="numeric"></label>
         <label class="chk"><input type="checkbox" data-s="alt2Sp">Special airport</label></div>
     </div>
   </div>
@@ -198,7 +201,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 
   <h3>NOTAMs (all sectors)</h3>
-  <div class="card"><textarea data-k="notams" placeholder="NOTAMs that need attention…"></textarea></div>
+  <div class="card"><textarea data-k="notams"></textarea></div>
 
   <h3>Load planning</h3>
   <div class="card">
@@ -363,7 +366,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.5</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.6</footer>
 </main>
 
 <script>
@@ -375,6 +378,7 @@ const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',notams:'
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 if(!S.sectors||S.sectors.length!==4)S.sectors=blank().sectors;
+if(S.reg)S.reg=String(S.reg).replace(/^\s*HZ-?/i,'');
 if(S.trop||S.shear){if(!S.sectors[0].trop)S.sectors[0].trop=S.trop;if(!S.sectors[0].shear)S.sectors[0].shear=S.shear;delete S.trop;delete S.shear}
 
 // All typed text in capitals
@@ -485,7 +489,7 @@ $('#oebNa').onclick=()=>{S.oebNa=!S.oebNa;save();renderOeb()};
 
 // Cabin
 function renderCabin(){
-  $('#cAc').innerHTML=`<div><span class="k">REG </span>${esc(S.reg)||'—'}</div><div><span class="k">STAND </span>${esc(S.stand)||'—'}</div>`;
+  $('#cAc').innerHTML=`<div><span class="k">REG </span>${S.reg?'HZ-'+esc(S.reg):'—'}</div><div><span class="k">STAND </span>${esc(S.stand)||'—'}</div>`;
   const fs=S.sectors.map((s,i)=>({s,i})).filter(x=>filled(x.s));
   $('#cSec').innerHTML=`<div class="auto"><span class="k">NUMBER OF SECTORS </span>${fs.length}</div>`+
     fs.map(({s,i})=>`<div class="auto"><div><b>S${i+1} ${esc(s.orig||'----')} - ${esc(s.dest||'----')}</b></div>
