@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.2.3** Time fields take numbers only and add the colon automatically (0134 becomes 01:34); minutes above 59 show in red.
+
 - **0.2.2** Underload now subtracts a 500 kg margin (RTOM − TOM − 500 kg), with a note above it.
 
 - **0.2.1** All typed text is in capitals; the keyboard opens with caps on and autocorrect off.
