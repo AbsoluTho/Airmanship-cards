@@ -210,12 +210,12 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h2>WEATHER</h2>
+  <h3>Weather</h3>
   <div class="card">
     <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
     <div class="grid" style="margin-top:8px">
-      <label class="f">Tropopause FL<input data-k="trop"></label>
-      <label class="f">Maximum shear<input data-k="shear"></label>
+      <label class="f">Tropopause FL<input data-s="trop"></label>
+      <label class="f">Maximum shear<input data-s="shear"></label>
     </div>
   </div>
 
@@ -363,18 +363,19 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.3</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.4</footer>
 </main>
 
 <script>
 (function(){
 const KEY='airmanship-dispatch-v1';
 const blankSector=()=>({});
-const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',trop:'',shear:'',notams:'',
+const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',notams:'',
   sectors:[blankSector(),blankSector(),blankSector(),blankSector()],cur:0});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 if(!S.sectors||S.sectors.length!==4)S.sectors=blank().sectors;
+if(S.trop||S.shear){if(!S.sectors[0].trop)S.sectors[0].trop=S.trop;if(!S.sectors[0].shear)S.sectors[0].shear=S.shear;delete S.trop;delete S.shear}
 
 // All typed text in capitals
 const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
@@ -495,7 +496,7 @@ function renderCabin(){
       <div class="seg">${['Short','Normal','Long'].map(t=>`<button class="btn ${s.taxi===t?'on':''}" data-i="${i}" data-t="${t}">${t}</button>`).join('')}</div></div>`).join('')
     :'<div class="sub">Fill in origin/destination in Dispatch first.</div>';
   $$('#cTaxi [data-t]').forEach(b=>b.onclick=()=>{const s=S.sectors[+b.dataset.i];s.taxi=s.taxi===b.dataset.t?'':b.dataset.t;save();renderCabin()});
-  $('#cWx').innerHTML=`<div><span class="k">MAX SHEAR </span>${esc(S.shear)||'—'}</div>`;
+  $('#cWx').innerHTML=fs.length?fs.map(({s,i})=>`<div><span class="k">S${i+1} ${esc((s.orig||'')+(s.dest?' - '+s.dest:''))} MAX SHEAR </span>${esc(s.shear)||'—'}</div>`).join(''):'—';
 }
 
 // Reset
