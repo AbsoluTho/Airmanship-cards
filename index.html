@@ -54,7 +54,7 @@ ul.rem ul ul{list-style:square}
 label.f{display:flex;flex-direction:column;gap:4px;font:600 12px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
 label.f input,textarea{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
   border-radius:3px;font:500 16px/1.4 var(--f-mono);letter-spacing:0;text-transform:none}
-textarea{min-height:120px;resize:vertical;display:block}
+textarea{text-transform:none;min-height:120px;resize:vertical;display:block}
 input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .chk{display:flex;align-items:center;gap:10px;font:600 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:10px;cursor:pointer;min-height:32px}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
@@ -141,7 +141,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   <h2>TECHNICAL CONDITION</h2>
   <div class="card">
     <div class="grid">
-      <label class="f">A/C registration<input data-k="reg" placeholder="HZ-"></label>
+      <label class="f">A/C registration<input data-k="reg" placeholder="HZ-" autocapitalize="characters"></label>
       <label class="f">Stand / position<input data-k="stand"></label>
     </div>
     <h3>MEL / CDL</h3>
@@ -361,7 +361,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.0</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.1</footer>
 </main>
 
 <script>
@@ -373,6 +373,13 @@ const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',trop:'',
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 if(!S.sectors||S.sectors.length!==4)S.sectors=blank().sectors;
+
+// All typed text in capitals
+const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
+upAll(S);
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]),textarea')){t.setAttribute('autocapitalize','characters');t.setAttribute('autocorrect','off');t.setAttribute('spellcheck','false')}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches('input:not([type=checkbox]),textarea'))return;
+  const v=t.value,u=v.toUpperCase();if(v!==u){const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(_){}}},true);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -8,4 +8,6 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.2.1** All typed text is in capitals; the keyboard opens with caps on and autocorrect off.
+
 - **0.2.0** First release. Dispatch tab with 4 sector tabs, MEL/CDL, OEB, underload calculation, shared total fuel. Cabin tab filled from Dispatch, taxi times per sector. Short Jumpseat brief. Departure, Emergency and Arrival briefings copied from the paper cards. Airmanship visual style, works offline.
