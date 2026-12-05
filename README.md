@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.2.5** Dispatch order follows the card: Route planning, Alternates, Weather, NOTAMs, Load, Fuel, Company OPS.
+
 - **0.2.4** Weather (tropopause and maximum shear) is now per sector; Cabin shows max shear for each sector.
 
 - **0.2.3** Time fields take numbers only and add the colon automatically (0134 becomes 01:34); minutes above 59 show in red.
