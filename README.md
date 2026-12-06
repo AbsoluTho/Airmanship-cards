@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.2.7** Cabin briefing shows Cabin technical status, copied from the MEL/CDL items in Dispatch.
+
 - **0.2.6** Registration has a fixed HZ- prefix (type only the last 3 letters); all example text removed from fields.
 
 - **0.2.5** Dispatch order follows the card: Route planning, Alternates, Weather, NOTAMs, Load, Fuel, Company OPS.
