@@ -254,6 +254,8 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
   <h3>Aircraft</h3>
   <div class="auto" id="cAc"></div>
+  <h3>Cabin technical status</h3>
+  <div class="auto" id="cTech"></div>
   <h3>Sectors</h3>
   <div id="cSec"></div>
   <h3>Refueling operation</h3>
@@ -366,7 +368,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.6</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.7</footer>
 </main>
 
 <script>
@@ -489,6 +491,8 @@ $('#oebNa').onclick=()=>{S.oebNa=!S.oebNa;save();renderOeb()};
 
 // Cabin
 function renderCabin(){
+  const mels=(S.mel||[]).filter(m=>m.num||m.title);
+  $('#cTech').innerHTML=S.melNa?'<div><span class="k">MEL / CDL </span>NA</div>':mels.length?mels.map(m=>`<div><span class="k">MEL ${esc(m.num)||''}${m.cat?' CAT '+esc(m.cat):''}${m.o?' (O)':''} </span>${esc(m.title)||''}</div>`).join(''):'<div><span class="k">MEL / CDL </span>—</div>';
   $('#cAc').innerHTML=`<div><span class="k">REG </span>${S.reg?'HZ-'+esc(S.reg):'—'}</div><div><span class="k">STAND </span>${esc(S.stand)||'—'}</div>`;
   const fs=S.sectors.map((s,i)=>({s,i})).filter(x=>filled(x.s));
   $('#cSec').innerHTML=`<div class="auto"><span class="k">NUMBER OF SECTORS </span>${fs.length}</div>`+
