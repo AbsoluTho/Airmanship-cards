@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.3.2** Theatre definition explained in time zones (60° longitude is about 4 hours).
+
 - **0.3.1** FDP / REST tab: GACAR 117 Tables A, B and C in a collapsed section at the bottom (current case highlighted), plus a collapsed list of abbreviations and definitions.
 
 - **0.3.0** New FDP / REST tab (GACAR 117, unaugmented): type the report time to see max FDP (Table B), FDP end, PIC +2 h extension, max flight time (Table A) and a WOCL warning; segments, acclimated toggle and release time (earliest next report after 10 h rest). Extension, cumulative and minimum rest rules as notes.
