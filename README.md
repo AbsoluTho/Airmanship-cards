@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.3.3** Legality documents: added Jeppesen FD Pro updated and Orlando manuals updated.
+
 - **0.3.2** Theatre definition explained in time zones (60° longitude is about 4 hours).
 
 - **0.3.1** FDP / REST tab: GACAR 117 Tables A, B and C in a collapsed section at the bottom (current case highlighted), plus a collapsed list of abbreviations and definitions.
