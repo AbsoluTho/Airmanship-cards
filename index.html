@@ -121,6 +121,17 @@ h2 + .sub{margin:-2px 0 8px}
 .lim.ok{background:var(--ok-soft);border-left-color:var(--ok)}.lim.ok .v{color:var(--ok)}
 .lim.warn{background:var(--bad-soft);border-left-color:var(--bad)}.lim.warn .v{color:var(--bad)}
 #dSegs .btn{padding:8px 0}
+.rt{overflow-x:auto;margin:8px 0 14px}
+.rt table{width:100%;border-collapse:collapse;font:500 13px/1.3 var(--f-mono)}
+.rt th,.rt td{border:1px solid var(--line);padding:6px 4px;text-align:center;white-space:nowrap}
+.rt th{font:600 12px/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);background:var(--sunk)}
+.rt td:first-child{text-align:left;color:var(--ink2)}
+.rt tr.hl td{background:var(--accent-soft)}
+.rt td.hl{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:600}
+.rt-cap{font:600 14px/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin:14px 0 2px}
+dl.ab{margin:4px 0}
+dl.ab dt{font:600 15px/1.2 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-top:12px}
+dl.ab dd{margin:2px 0 0;font-size:14px}
 footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
 </style>
 </head>
@@ -426,9 +437,35 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <li>56 hours at home base with 3 physiological nights after travelling more than 60° longitude and more than 168 hours away</li>
       <li>After deadhead: 10 hours, or the deadhead length if longer and the FDP exceeded Table B</li>
     </ul></div></div>
+
+  <details class="mel" style="margin-top:22px">
+    <summary><span>GACAR 117 tables</span><span>▾</span></summary>
+    <div class="in">
+      <div class="sub">Scheduled report time (acclimated). Your current case is highlighted.</div>
+      <div class="rt-cap">Table A · Max flight time (h)</div>
+      <div class="rt"><table id="tA"><tr><th>Report</th><th>2 pilots</th><th>3 pilots</th><th>4 pilots</th></tr><tr data-r="0"><td>0000-0459</td><td>8</td><td>13</td><td>17</td></tr><tr data-r="1"><td>0500-1959</td><td>9</td><td>13</td><td>17</td></tr><tr data-r="2"><td>2000-2359</td><td>8</td><td>13</td><td>17</td></tr></table></div>
+      <div class="rt-cap">Table B · Max FDP unaugmented (h) by segments</div>
+      <div class="rt"><table id="tB"><tr><th>Report</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7+</th></tr><tr data-r="0"><td>0000-0359</td><td>9</td><td>9</td><td>9</td><td>9</td><td>9</td><td>9</td><td>9</td></tr><tr data-r="1"><td>0400-0459</td><td>10</td><td>10</td><td>10</td><td>10</td><td>9</td><td>9</td><td>9</td></tr><tr data-r="2"><td>0500-0559</td><td>12</td><td>12</td><td>12</td><td>12</td><td>11.5</td><td>11</td><td>10.5</td></tr><tr data-r="3"><td>0600-0659</td><td>13</td><td>13</td><td>12</td><td>12</td><td>11.5</td><td>11</td><td>10.5</td></tr><tr data-r="4"><td>0700-1159</td><td>14</td><td>14</td><td>13</td><td>13</td><td>12.5</td><td>12</td><td>11.5</td></tr><tr data-r="5"><td>1200-1259</td><td>13</td><td>13</td><td>13</td><td>13</td><td>12.5</td><td>12</td><td>11.5</td></tr><tr data-r="6"><td>1300-1659</td><td>12</td><td>12</td><td>12</td><td>12</td><td>11.5</td><td>11</td><td>10.5</td></tr><tr data-r="7"><td>1700-2159</td><td>12</td><td>12</td><td>11</td><td>11</td><td>10</td><td>9</td><td>9</td></tr><tr data-r="8"><td>2200-2259</td><td>11</td><td>11</td><td>10</td><td>10</td><td>9</td><td>9</td><td>9</td></tr><tr data-r="9"><td>2300-2359</td><td>10</td><td>10</td><td>10</td><td>9</td><td>9</td><td>9</td><td>9</td></tr></table></div>
+      <div class="rt-cap">Table C · Max FDP augmented (h) by rest facility</div>
+      <div class="rt"><table><tr><th rowspan="2">Report</th><th colspan="2">Class I</th><th colspan="2">Class II</th><th colspan="2">Class III</th></tr>
+        <tr><th>3P</th><th>4P</th><th>3P</th><th>4P</th><th>3P</th><th>4P</th></tr><tr><td>0000-0559</td><td>15</td><td>17</td><td>14</td><td>15.5</td><td>13</td><td>13.5</td></tr><tr><td>0600-0659</td><td>16</td><td>18.5</td><td>15</td><td>16.5</td><td>14</td><td>14.5</td></tr><tr><td>0700-1259</td><td>17</td><td>19</td><td>16.5</td><td>18</td><td>15</td><td>15.5</td></tr><tr><td>1300-1659</td><td>16</td><td>18.5</td><td>15</td><td>16.5</td><td>14</td><td>14.5</td></tr><tr><td>1700-2359</td><td>15</td><td>17</td><td>14</td><td>15.5</td><td>13</td><td>13.5</td></tr></table></div>
+      <div class="note"><b>NOTE</b><div>
+        <ul class="rem">
+          <li>PIC may extend Table B or C by up to 2 hours</li>
+          <li>Augmented operations are limited to 3 segments</li>
+          <li>Unacclimated at FDP start: minus 30 minutes on Table B or C</li>
+          <li>Takeoff is not permitted if Table A will be exceeded</li>
+        </ul></div></div>
+    </div>
+  </details>
+
+  <details class="mel">
+    <summary><span>Abbreviations and definitions</span><span>▾</span></summary>
+    <div class="in"><dl class="ab"><dt>Acclimated</dt><dd>In a theatre for 72 hours, or given at least 36 consecutive hours free from duty.</dd><dt>D/H (deadhead)</dt><dd>Travel as a passenger or non-operating crew member, by any means (not to or from the hotel). It is duty, never rest, and is not a flight segment.</dd><dt>Duty</dt><dd>Any task the company requires: FDP, pre- and post-flight duties, admin, training, deadhead, ground positioning, loading and servicing.</dd><dt>FCM</dt><dd>Flight crew member.</dd><dt>FDP</dt><dd>Flight duty period. Starts at report for a flight or series of flights (including positioning or ferry) and ends when the aircraft is parked after the last flight. Includes deadhead, simulator or aircraft training and airport standby before or between segments without a required rest.</dd><dt>FT</dt><dd>Flight time.</dd><dt>GACA</dt><dd>General Authority of Civil Aviation (Saudi Arabia).</dd><dt>GACAR</dt><dd>GACA Regulations. Part 117 covers flight and duty limits and rest.</dd><dt>HBT</dt><dd>Home base theatre: the theatre where the FCM is domiciled.</dd><dt>Lineholder</dt><dd>FCM with an assigned FDP, not acting as reserve.</dd><dt>Long-call reserve</dt><dd>Notified before the required rest period begins to report for an FDP after that rest.</dd><dt>PIC</dt><dd>Pilot in command.</dd><dt>RAP</dt><dd>Reserve availability period, assigned to a short-call reserve.</dd><dt>Short-call reserve</dt><dd>FCM assigned to a RAP.</dd><dt>Theatre</dt><dd>Area where the FDP departure and arrival points differ by no more than 60° longitude. A move beyond 60° is a new theatre.</dd><dt>WOCL</dt><dd>Window of circadian low: 02:00 to 05:59 during a physiological night, the period of maximum sleepiness.</dd></dl></div>
+  </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.3.0</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.3.1</footer>
 </main>
 
 <script>
@@ -604,6 +641,10 @@ function renderDuty(){
     else if(wocl(rep,ext))o+=row('warn','WOCL','Only if extended beyond '+clk(end).replace(/ <small.*$/,''),'EXT');
     $('#dOut').innerHTML=o;
   }
+  $$('#tA tr, #tB tr').forEach(t=>t.classList.remove('hl')); $$('#tA td.hl, #tB td.hl').forEach(t=>t.classList.remove('hl'));
+  if(rep!==null){const h=Math.floor(rep/60);
+    const a=$(`#tA tr[data-r="${h<5?0:h<20?1:2}"]`);a.classList.add('hl');a.children[1].classList.add('hl');
+    const b=$(`#tB tr[data-r="${tbRow(h)}"]`);b.classList.add('hl');b.children[segs].classList.add('hl');}
   if(rel===null){
     $('#dRest').innerHTML='<div class="sub">Type the release time to see the earliest next report.</div>';
   }else{
