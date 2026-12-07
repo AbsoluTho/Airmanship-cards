@@ -1,12 +1,14 @@
 # Airmanship Cards
 
-Personal offline briefing cards for the A320: Dispatch, Cabin crew, Jumpseat, Departure and Arrival briefings.
+Personal offline briefing cards for the A320: Dispatch, Cabin crew, Jumpseat, Departure and Arrival briefings, plus a GACAR 117 FDP / rest calculator.
 
 Installable web app (PWA). Open the GitHub Pages link once while online, then Add to Home Screen. After that it works offline. Everything typed stays on the device.
 
 Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company procedure.
 
 ## Versions
+
+- **0.3.0** New FDP / REST tab (GACAR 117, unaugmented): type the report time to see max FDP (Table B), FDP end, PIC +2 h extension, max flight time (Table A) and a WOCL warning; segments, acclimated toggle and release time (earliest next report after 10 h rest). Extension, cumulative and minimum rest rules as notes.
 
 - **0.2.7** Cabin briefing shows Cabin technical status, copied from the MEL/CDL items in Dispatch.
 
