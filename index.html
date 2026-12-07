@@ -82,6 +82,13 @@ details.mel{background:var(--sunk);border:1px solid var(--line);border-radius:3p
 details.mel summary{padding:11px 12px;cursor:pointer;font:600 15px var(--f-display);letter-spacing:.07em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
 details.mel summary::-webkit-details-marker{display:none}
 details.mel .in{padding:0 12px 12px}
+.oeb-i{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.oeb-i:first-child{border-top:0}
+.oeb-i input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
+.oeb-i .h{font:600 15px/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.oeb-i .tag{display:inline-block;font:700 10px/1 var(--f-display);letter-spacing:.12em;padding:3px 6px;border-radius:2px;margin-right:6px;vertical-align:2px}
+.oeb-i .tag.r{background:var(--bad);color:#fff}.oeb-i .tag.w{background:#fff;color:#111;border:1px solid var(--ink3)}
+.oeb-i ul.rem{margin:4px 0 0;font-size:14px}
 .na{opacity:.35;pointer-events:none}
 .auto{font:500 14px/1.6 var(--f-mono);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);padding:8px 12px;border-radius:3px;margin:6px 0}
 .auto .k{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
@@ -178,7 +185,13 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     <div id="melList"></div>
     <h3>OEB</h3>
     <div class="row"><button class="btn" id="oebNa">NA</button></div>
-    <label class="f" id="oebWrap" style="margin-top:8px">OEB<input data-k="oeb"></label>
+    <div id="oebWrap">
+      <details class="mel" id="oebDd">
+        <summary><span id="oebSum">Select OEBs in force</span><span>▾</span></summary>
+        <div class="in" id="oebList"></div>
+      </details>
+      <label class="f" style="margin-top:8px">Other OEB<input data-k="oeb"></label>
+    </div>
   </div>
 
   <h2>SECTORS</h2>
@@ -467,14 +480,14 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.3.3</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.4.0</footer>
 </main>
 
 <script>
 (function(){
 const KEY='airmanship-dispatch-v1';
 const blankSector=()=>({});
-const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oeb:'',notams:'',
+const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oebs:[],oeb:'',notams:'',
   sectors:[blankSector(),blankSector(),blankSector(),blankSector()],cur:0});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
@@ -586,7 +599,22 @@ $('#melNa').onclick=()=>{S.melNa=!S.melNa;save();renderMel()};
 $('#melAdd').onclick=()=>{if(S.mel.length<3){S.mel.forEach(m=>m.open=false);S.mel.push({open:true});save();renderMel()}};
 
 // OEB
-function renderOeb(){$('#oebNa').classList.toggle('on',!!S.oebNa);$('#oebWrap').classList.toggle('na',!!S.oebNa)}
+const OEBS=[
+ {id:'62',c:'r',t:'OEB 62 · AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT',p:['ECAM entry: AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT','Do not switch off all the bleed air consumers of the affected side as the ECAM requests; alternative procedure']},
+ {id:'63',c:'r',t:'OEB 63 · Dual loss of RMP data synchronization',p:['Loss of control of radio communication, transponder or standby navigation','No ECAM entry','CB resets to re-establish the RMPs and AMU','If unsuccessful: RMP 3 is the only alternative','With RMP 3 only, aural alerts through all boomsets']},
+ {id:'64',c:'w',t:'OEB 64 · ENG 1(2) EGT OVER LIMIT',p:['ECAM entry','Alternative procedure to keep the engine running if EGT goes back below the red limit after thrust is reduced manually']}];
+if(!Array.isArray(S.oebs))S.oebs=[];
+$('#oebList').innerHTML=OEBS.map(o=>`<label class="oeb-i"><input type="checkbox" data-oeb="${o.id}"><div>
+  <div class="h"><span class="tag ${o.c}">${o.c==='r'?'RED':'WHITE'}</span>${o.t}</div>
+  <ul class="rem">${o.p.map(x=>`<li>${x}</li>`).join('')}</ul></div></label>`).join('')+
+  '<div class="sub" style="margin-top:6px">Issue 1.0 each. Check the eQRH OEB section for your aircraft before every flight.</div>';
+$$('[data-oeb]').forEach(c=>c.addEventListener('change',()=>{
+  S.oebs=$$('[data-oeb]').filter(x=>x.checked).map(x=>x.dataset.oeb);save();renderOeb()}));
+function renderOeb(){
+  $('#oebNa').classList.toggle('on',!!S.oebNa);$('#oebWrap').classList.toggle('na',!!S.oebNa);
+  $$('[data-oeb]').forEach(c=>c.checked=S.oebs.includes(c.dataset.oeb));
+  $('#oebSum').textContent=S.oebs.length?'OEB '+[...S.oebs].sort().join(', '):'Select OEBs in force';
+}
 $('#oebNa').onclick=()=>{S.oebNa=!S.oebNa;save();renderOeb()};
 
 // Cabin

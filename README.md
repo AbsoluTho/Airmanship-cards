@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.4.0** OEB section: drop-down with the three OEBs in force (62, 63, 64) to tick, each with its summary; free-text field kept for any other OEB.
+
 - **0.3.3** Legality documents: added Jeppesen FD Pro updated and Orlando manuals updated.
 
 - **0.3.2** Theatre definition explained in time zones (60° longitude is about 4 hours).
