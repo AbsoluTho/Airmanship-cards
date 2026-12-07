@@ -113,6 +113,14 @@ h2 + .sub{margin:-2px 0 8px}
 .paper .thr .yl{padding:5px;border-bottom:1px solid #222}
 .paper .thr ul{padding:6px 6px 6px 22px;margin:0}
 @media(min-width:640px){.paper .thr{grid-template-columns:repeat(4,1fr)}}
+.lim{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;margin:6px 0;border-radius:3px;
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);font:600 14px/1.25 var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.lim small{display:block;font:400 11px/1.3 var(--f-mono);letter-spacing:0;text-transform:none;color:var(--ink3);margin-top:2px}
+.lim .v{flex:none;text-align:right;text-transform:none;font:600 19px/1.1 var(--f-mono);letter-spacing:0;color:var(--accent)}
+.lim .v small{text-align:right}
+.lim.ok{background:var(--ok-soft);border-left-color:var(--ok)}.lim.ok .v{color:var(--ok)}
+.lim.warn{background:var(--bad-soft);border-left-color:var(--bad)}.lim.warn .v{color:var(--bad)}
+#dSegs .btn{padding:8px 0}
 footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
 </style>
 </head>
@@ -124,6 +132,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     <button class="tab" data-p="jumpseat">JUMPSEAT</button>
     <button class="tab" data-p="departure">DEPARTURE</button>
     <button class="tab" data-p="arrival">ARRIVAL</button>
+    <button class="tab" data-p="duty">FDP / REST</button>
   </nav>
 </header>
 
@@ -368,7 +377,58 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </div>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.2.7</footer>
+<!-- ================= FDP / REST ================= -->
+<section class="page" id="p-duty">
+  <h2>FDP / REST LIMITS</h2>
+  <div class="sub">GACAR 117 · unaugmented, 2 pilots · local times</div>
+  <div class="card">
+    <div class="grid">
+      <label class="f">Report time<input id="dRep" data-time inputmode="numeric"></label>
+      <label class="f">Release time<input id="dRel" data-time inputmode="numeric"></label>
+    </div>
+    <h3>Flight segments</h3>
+    <div class="seg" id="dSegs"></div>
+    <label class="chk"><input type="checkbox" id="dAcc">Acclimated</label>
+  </div>
+
+  <h3>Limits</h3>
+  <div id="dOut"></div>
+
+  <h3>Rest</h3>
+  <div id="dRest"></div>
+
+  <h3>Extensions</h3>
+  <div class="note"><b>NOTE</b><div>FDP extension (Table B):
+    <ul class="rem">
+      <li>Before takeoff: PIC consent, unforeseen circumstances only</li>
+      <li>Maximum 2 hours</li>
+      <li>Extension above 30 minutes only once between 30-hour rest periods</li>
+      <li>Cumulative limits must not be exceeded</li>
+      <li>After takeoff: as necessary to land safely at destination or alternate</li>
+      <li>Company files a report with GACA within 10 days</li>
+    </ul>Flight time (Table A): never extended before takeoff.</div></div>
+
+  <h3>Cumulative limits</h3>
+  <div class="note"><b>NOTE</b><div>Takeoff is not permitted if these limits will be exceeded (rolling):
+    <ul class="rem">
+      <li>FDP
+        <ul><li>60 hours in any 168 consecutive hours</li><li>190 hours in any 672 consecutive hours</li></ul></li>
+      <li>Flight time
+        <ul><li>100 hours in any 672 consecutive hours</li><li>1,000 hours in any 365 consecutive days</li></ul></li>
+    </ul></div></div>
+
+  <h3>Minimum rest</h3>
+  <div class="note"><b>NOTE</b><div>Rest starts when released from all duty:
+    <ul class="rem">
+      <li>10 hours immediately before an FDP or RAP, with 8 uninterrupted hours of sleep opportunity</li>
+      <li>30 consecutive hours in the 168 hours before an FDP or RAP</li>
+      <li>36 hours for re-acclimation to a new theatre meets the above</li>
+      <li>56 hours at home base with 3 physiological nights after travelling more than 60° longitude and more than 168 hours away</li>
+      <li>After deadhead: 10 hours, or the deadhead length if longer and the FDP exceeded Table B</li>
+    </ul></div></div>
+</section>
+
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.3.0</footer>
 </main>
 
 <script>
@@ -407,6 +467,7 @@ $$('.tab').forEach(b=>b.onclick=()=>{
   $$('.tab').forEach(x=>x.classList.toggle('on',x===b));
   $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
   if(b.dataset.p==='cabin')renderCabin();
+  if(b.dataset.p==='duty')renderDuty();
   window.scrollTo(0,0);
 });
 
@@ -505,6 +566,53 @@ function renderCabin(){
     :'<div class="sub">Fill in origin/destination in Dispatch first.</div>';
   $$('#cTaxi [data-t]').forEach(b=>b.onclick=()=>{const s=S.sectors[+b.dataset.i];s.taxi=s.taxi===b.dataset.t?'':b.dataset.t;save();renderCabin()});
   $('#cWx').innerHTML=fs.length?fs.map(({s,i})=>`<div><span class="k">S${i+1} ${esc((s.orig||'')+(s.dest?' - '+s.dest:''))} MAX SHEAR </span>${esc(s.shear)||'—'}</div>`).join(''):'—';
+}
+
+// FDP / REST (GACAR 117, unaugmented)
+const TB=[[9,9,9,9,9,9,9],[10,10,10,10,9,9,9],[12,12,12,12,11.5,11,10.5],[13,13,12,12,11.5,11,10.5],[14,14,13,13,12.5,12,11.5],
+  [13,13,13,13,12.5,12,11.5],[12,12,12,12,11.5,11,10.5],[12,12,11,11,10,9,9],[11,11,10,10,9,9,9],[10,10,10,9,9,9,9]];
+const TBR=['00:00-03:59','04:00-04:59','05:00-05:59','06:00-06:59','07:00-11:59','12:00-12:59','13:00-16:59','17:00-21:59','22:00-22:59','23:00-23:59'];
+const tbRow=h=>h<4?0:h===4?1:h===5?2:h===6?3:h<12?4:h===12?5:h<17?6:h<22?7:h===22?8:9;
+const tMin=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');if(!m)return null;const h=+m[1],n=+m[2];return h>23||n>59?null:h*60+n};
+const p2=n=>String(n).padStart(2,'0');
+const dur=m=>Math.floor(m/60)+':'+p2(m%60);
+const clk=m=>{const d=Math.floor(m/1440),r=m-d*1440;return p2(Math.floor(r/60))+':'+p2(r%60)+(d?` <small style="display:inline">+${d}</small>`:'')};
+const wocl=(a,b)=>{for(let d=0;d<3;d++){const s=d*1440+120,e=d*1440+360;if(a<e&&b>s)return true}return false};
+if(!S.duty)S.duty={acc:true};
+const D=()=>S.duty;
+$('#dRep').value=D().rep||''; $('#dRel').value=D().rel||''; $('#dAcc').checked=D().acc!==false;
+$('#dRep').addEventListener('input',e=>{D().rep=e.target.value;save();renderDuty()});
+$('#dRel').addEventListener('input',e=>{D().rel=e.target.value;save();renderDuty()});
+$('#dAcc').addEventListener('change',e=>{D().acc=e.target.checked;save();renderDuty()});
+const row=(cls,lab,sub,val,vsub)=>`<div class="lim ${cls}"><div>${lab}${sub?`<small>${sub}</small>`:''}</div><div class="v">${val}${vsub?`<small>${vsub}</small>`:''}</div></div>`;
+function renderDuty(){
+  const auto=Math.max(1,Math.min(7,S.sectors.filter(filled).length));
+  const segs=D().segs||auto;
+  $('#dSegs').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button class="btn ${n===segs?'on':''}" data-n="${n}">${n===7?'7+':n}</button>`).join('');
+  $$('#dSegs .btn').forEach(b=>b.onclick=()=>{D().segs=+b.dataset.n;save();renderDuty()});
+  const rep=tMin(D().rep), rel=tMin(D().rel), acc=D().acc!==false;
+  if(rep===null){
+    $('#dOut').innerHTML='<div class="sub">Type the report time to see the limits.</div>';
+  }else{
+    const h=Math.floor(rep/60), r=tbRow(h), base=TB[r][segs-1]*60, fdp=base-(acc?0:30), end=rep+fdp, ext=end+120;
+    const ft=(h<5||h>=20)?8:9;
+    let o=row('','Max FDP',`Table B · report ${TBR[r]} · ${segs===7?'7+':segs} segment${segs>1?'s':''}${acc?'':' · unacclimated −0:30'}`,dur(fdp)+' h');
+    o+=row('ok','FDP ends','Latest on-blocks',clk(end));
+    o+=row('','With PIC extension','+2:00 max · unforeseen circumstances',clk(ext),dur(fdp+120)+' h');
+    o+=row('','Max flight time','Table A · 2 pilots',ft+':00 h');
+    if(wocl(rep,end))o+=row('warn','WOCL','FDP touches 02:00-05:59','YES');
+    else if(wocl(rep,ext))o+=row('warn','WOCL','Only if extended beyond '+clk(end).replace(/ <small.*$/,''),'EXT');
+    $('#dOut').innerHTML=o;
+  }
+  if(rel===null){
+    $('#dRest').innerHTML='<div class="sub">Type the release time to see the earliest next report.</div>';
+  }else{
+    let o='';
+    let relA=rel;
+    if(rep!==null){while(relA<=rep)relA+=1440;o+=row('','Duty length','Report to release',dur(relA-rep)+' h');}
+    o+=row('ok','Earliest next report','Release + 10:00 · 8 h sleep opportunity',clk(relA+600));
+    $('#dRest').innerHTML=o;
+  }
 }
 
 // Reset
