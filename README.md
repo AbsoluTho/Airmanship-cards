@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.4.2** Dispatch: Legality documents list is collapsible (closed by default).
+
 - **0.4.1** FDP / REST tab: rest rules (117.25) rewritten from the OM (minimum 10 h and when it is longer), sign-off 30 minutes after blocks on (also shown in the limits), plus consecutive nights (117.27) and cancelled, on hold or delayed flights.
 
 - **0.4.0** OEB section: drop-down with the three OEBs in force (62, 63, 64) to tick, each with its summary; free-text field kept for any other OEB.
