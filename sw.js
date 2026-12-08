@@ -1,4 +1,4 @@
-const CACHE='airmanship-cards-v0.4.0';
+const CACHE='airmanship-cards-v0.4.1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./fonts.css','./ibm-plex-sans-latin-500-normal.woff2','./ibm-plex-mono-latin-400-normal.woff2','./ibm-plex-sans-latin-600-normal.woff2','./ibm-plex-sans-latin-400-normal.woff2','./ibm-plex-mono-latin-500-normal.woff2','./barlow-condensed-latin-700-normal.woff2','./barlow-condensed-latin-600-normal.woff2','./barlow-condensed-latin-500-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});

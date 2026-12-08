@@ -443,14 +443,26 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
         <ul><li>100 hours in any 672 consecutive hours</li><li>1,000 hours in any 365 consecutive days</li></ul></li>
     </ul></div></div>
 
-  <h3>Minimum rest</h3>
-  <div class="note"><b>NOTE</b><div>Rest starts when released from all duty:
+  <h3>Rest · 117.25</h3>
+  <div class="note"><b>NOTE</b><div>Minimum rest: 10 consecutive hours from release from duty, immediately before any FDP or reserve, including 8 uninterrupted hours of sleep opportunity. If not, notify Crew Control; do not report until a proper 10 h rest is given.
+    <div style="margin-top:6px">Longer than 10 hours when:</div>
     <ul class="rem">
-      <li>10 hours immediately before an FDP or RAP, with 8 uninterrupted hours of sleep opportunity</li>
-      <li>30 consecutive hours in the 168 hours before an FDP or RAP</li>
-      <li>36 hours for re-acclimation to a new theatre meets the above</li>
-      <li>56 hours at home base with 3 physiological nights after travelling more than 60° longitude and more than 168 hours away</li>
-      <li>After deadhead: 10 hours, or the deadhead length if longer and the FDP exceeded Table B</li>
+      <li>30 hours in 168: 30 consecutive hours free from all duty in the 168 hours before any FDP or reserve. Not had yet this week: next rest is 30 hours</li>
+      <li>Deadhead beyond Table B: rest equal to the deadhead length, minimum 10 hours</li>
+      <li>Long trip away (more than 60° longitude and more than 168 hours): 56 hours at home base, including 3 physiological nights</li>
+    </ul>10 hours is the floor for a normal turnaround.</div></div>
+
+  <h3>Sign-off time</h3>
+  <div class="note"><b>NOTE</b><div>Sign-off ends the duty period: no less than 30 minutes after blocks on.</div></div>
+
+  <h3>Consecutive nights · 117.27</h3>
+  <div class="note"><b>NOTE</b><div>Maximum 3 consecutive FDPs that breach the WOCL (02:00 to 06:00 local).</div></div>
+
+  <h3>Cancelled, on hold or delayed</h3>
+  <div class="note"><b>NOTE</b><div>
+    <ul class="rem">
+      <li>Cancelled or on hold before you report: may be assigned short-call reserve, starting at notification time</li>
+      <li>Delayed after you report: FDP limits count from the original report time</li>
     </ul></div></div>
 
   <details class="mel" style="margin-top:22px">
@@ -480,7 +492,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.4.0</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.4.1</footer>
 </main>
 
 <script>
@@ -665,6 +677,7 @@ function renderDuty(){
     const ft=(h<5||h>=20)?8:9;
     let o=row('','Max FDP',`Table B · report ${TBR[r]} · ${segs===7?'7+':segs} segment${segs>1?'s':''}${acc?'':' · unacclimated −0:30'}`,dur(fdp)+' h');
     o+=row('ok','FDP ends','Latest on-blocks',clk(end));
+    o+=row('','Sign-off','Latest on-blocks + 0:30',clk(end+30));
     o+=row('','With PIC extension','+2:00 max · unforeseen circumstances',clk(ext),dur(fdp+120)+' h');
     o+=row('','Max flight time','Table A · 2 pilots',ft+':00 h');
     if(wocl(rep,end))o+=row('warn','WOCL','FDP touches 02:00-05:59','YES');
