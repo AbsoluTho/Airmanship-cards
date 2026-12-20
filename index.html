@@ -142,6 +142,7 @@ dl.ab dd{margin:2px 0 0;font-size:14px}
 footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
 /* Dispatch primary titles use the same H2 style, with a native expandable section. */
 #p-dispatch .dispatch-section{margin:26px 0 0}
+#p-dispatch #dispatch-import{margin-top:10px}
 #p-dispatch .dispatch-section>summary{display:block;list-style:none;cursor:pointer;border-radius:2px}
 #p-dispatch .dispatch-section>summary::-webkit-details-marker{display:none}
 #p-dispatch .dispatch-section>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -206,18 +207,21 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 <main>
 <!-- ================= DISPATCH ================= -->
 <section class="page on" id="p-dispatch">
-  <div class="sectors" id="secBtns"></div>
-  <div class="card import-tools">
-    <div class="row">
-      <button type="button" class="btn on" id="ofpUpload">Import Flight Plan PDF</button>
-      <input type="file" id="ofpFile" accept="application/pdf,.pdf" hidden>
-      <button type="button" class="btn" id="openNotam">Import NOTAM PDF</button>
+  <details class="dispatch-section" id="dispatch-import">
+    <summary><h2>IMPORT FLIGHT PLANS &amp; NOTAMs<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
+    <div class="card import-tools">
+      <div class="row">
+        <button type="button" class="btn on" id="ofpUpload">Import Flight Plan PDF</button>
+        <input type="file" id="ofpFile" accept="application/pdf,.pdf" hidden>
+        <button type="button" class="btn" id="openNotam">Import NOTAM PDF</button>
+      </div>
+      <div id="ofpStatus" class="sub" role="status" aria-live="polite"></div>
+      <div id="ntImportStatus" class="sub" role="status" aria-live="polite"></div>
+      <div id="ofpReview" hidden></div>
+      <details class="help-card"><summary>Import information</summary><p class="sub">Select the sector below before importing its flight plan and NOTAMs. Import the OFP first. Compare all values with the original documents, actual loadsheet and approved company sources. Missing or uncertain fields must be manually reviewed. PDFs are processed locally.</p></details>
     </div>
-    <div id="ofpStatus" class="sub" role="status" aria-live="polite"></div>
-    <div id="ofpReview" hidden></div>
-    <details class="help-card"><summary>Import information</summary><p class="sub">Choose the sector first. OFP values are planning figures; compare with the original document, actual loadsheet and approved company sources. Missing or uncertain fields must be manually reviewed. The PDF is processed locally.</p></details>
-  </div>
-  <details class="help-card card" id="cloudPanel"><summary>Cloud sync · Google</summary><div id="cloudBox"></div></details>
+  </details>
+  <div class="sectors" id="secBtns"></div>
   <details class="dispatch-section" id="dispatch-legality">
     <summary><h2>LEGALITY<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card"><ul class="rem">
@@ -388,6 +392,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   <h2>RELEASE</h2>
   <div class="card"><ul class="rem"><li>Sign dispatch release</li></ul></div>
 
+  <details class="help-card card" id="cloudPanel"><summary>Cloud sync · Google</summary><div id="cloudBox"></div></details>
   <div class="row" style="margin-top:24px"><button class="btn danger" id="reset">Clear all (new duty)</button></div>
 </section>
 
@@ -619,6 +624,7 @@ const blank=()=>({reg:'',stand:'',melNa:false,mel:[],oebNa:false,oebs:[],oeb:'',
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 if(!S.sectors||S.sectors.length!==4)S.sectors=blank().sectors;
+if(Array.isArray(S.mel))S.mel.forEach(m=>m.open=false);
 if(S.reg)S.reg=String(S.reg).replace(/^\s*HZ-?/i,'');
 if(S.trop||S.shear){if(!S.sectors[0].trop)S.sectors[0].trop=S.trop;if(!S.sectors[0].shear)S.sectors[0].shear=S.shear;delete S.trop;delete S.shear}
 
@@ -692,7 +698,8 @@ function calcUL(){
 // NOTAM documents are assigned to the selected sector, never auto-assigned by route.
 const ntApi=window.CardsNotams;
 if(!S.ntDocs||typeof S.ntDocs!=='object')S.ntDocs={};
-let ntBusy=false;
+let ntBusy=false,ntImportMessages={};
+function setNtImportStatus(i,message){ntImportMessages[i]=message;if(S.cur===i){$('#ntImportStatus').textContent=message;$('#ntMessage').textContent=message}}
 function ntSectorName(s,i){return 'S'+(i+1)+' '+(s.orig||'----')+'–'+(s.dest||'----')}
 function ntPersist(){
   try{localStorage.setItem(KEY,JSON.stringify(S));cloud?.changed();return true}
@@ -703,7 +710,9 @@ function renderNotams(){
   $('#ntSectors').innerHTML=S.sectors.map((x,i)=>'<button type="button" class="btn '+(i===S.cur?'on':'')+'" data-nt-sec="'+i+'">S'+(i+1)+'<small>'+esc((x.orig||'—')+'–'+(x.dest||'—'))+(S.ntDocs[i]?' • PDF':'')+'</small></button>').join('');
   $$('[data-nt-sec]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.ntSec;save();loadSector()});
   $('#ntFlight').textContent=ntSectorName(s,S.cur)+' · '+(s.ntDate||'Date UTC not set')+' · '+(s.ntETD||'ETD —')+' / '+(s.ntETA||'ETA from flight time if entered')+' UTC';
-  $('#ntRemove').hidden=!d; $('#ntUpload').disabled=ntBusy||!ntApi;
+  $('#ntRemove').hidden=!d; $('#ntUpload').disabled=ntBusy||!ntApi; $('#openNotam').disabled=ntBusy||!ntApi;
+  $('#ntImportStatus').textContent=ntImportMessages[S.cur]||(d?'S'+(S.cur+1)+' · '+d.doc.count+' NOTAMs loaded':'S'+(S.cur+1)+' · NOTAM PDF not imported');
+  $('#ntMessage').textContent=ntImportMessages[S.cur]||'';
   if(!d){area.innerHTML='<div class="sub">Import the PDF for this sector. For repeat routes, select each sector separately.</div>';return}
   if(!ntApi){area.textContent='NOTAM processor unavailable; reload the app.';return}
   const open=new Set([...area.querySelectorAll('details[open][data-nt-id]')].map(x=>x.dataset.ntId));
@@ -752,7 +761,7 @@ $('#ntFile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file||ntBusy)return;
   const target=S.cur,old=S.ntDocs[target];
   if(old&&!confirm('Replace the NOTAM PDF for sector '+(target+1)+'?'))return;
-  ntBusy=true;renderNotams();$('#ntMessage').textContent='Reading '+file.name+' for S'+(target+1)+'…';
+  ntBusy=true;setNtImportStatus(target,'Reading '+file.name+' for S'+(target+1)+'…');renderNotams();
   try{
     const raw=await ntApi.readPdf(file),doc=ntApi.parse(raw);
     if(!doc.count)throw new Error('No NOTAMs recognized. Scanned or unsupported PDF. Previous document retained.');
@@ -761,15 +770,15 @@ $('#ntFile').onchange=async e=>{
       if(old)S.ntDocs[target]=old;else delete S.ntDocs[target];
       throw new Error('Device storage full. Import was not saved; previous document retained.');
     }
-    $('#ntMessage').textContent='Imported '+doc.count+' NOTAMs for S'+(target+1)+'. Compare with the original PDF.';
-  }catch(err){$('#ntMessage').textContent='Import failed: '+(err.message||err)}
+    setNtImportStatus(target,'Imported '+doc.count+' NOTAMs for S'+(target+1)+'. Compare with the original PDF.');
+  }catch(err){setNtImportStatus(target,'Import failed for S'+(target+1)+': '+(err.message||err))}
   finally{ntBusy=false;renderNotams()}
 };
 $('#ntRemove').onclick=()=>{
   if(ntBusy||!S.ntDocs[S.cur]||!confirm('Remove the NOTAM PDF for this sector?'))return;
   const old=S.ntDocs[S.cur];delete S.ntDocs[S.cur];
-  if(!ntPersist()){S.ntDocs[S.cur]=old;$('#ntMessage').textContent='Unable to save removal.'}
-  else $('#ntMessage').textContent='PDF removed for this sector.';
+  if(!ntPersist()){S.ntDocs[S.cur]=old;setNtImportStatus(S.cur,'Unable to save removal.')}
+  else setNtImportStatus(S.cur,'PDF removed for this sector.');
   renderNotams();
 };
 
@@ -782,7 +791,7 @@ function renderOfpStatus(){
   if(!ofpBusy&&!pendingOFP)$('#ofpStatus').textContent=meta?'S'+(S.cur+1)+' · '+(meta.flight||meta.name)+' · imported OFP (reviewed by user)':'S'+(S.cur+1)+' · Choose the PDF for this sector';
   if(pendingOFP&&pendingOFP.target!==S.cur){pendingOFP=null;$('#ofpReview').hidden=true}
 }
-$('#openNotam').onclick=()=>{$('#dispatch-notams').open=true;$('#ntFile').click()};
+$('#openNotam').onclick=()=>$('#ntFile').click();
 $('#ofpUpload').onclick=()=>$('#ofpFile').click();
 $('#ofpFile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -800,7 +809,7 @@ $('#ofpFile').onchange=async e=>{
     const techConflict=!!(S.reg&&p.reg&&S.reg!==p.reg)||S.mel.length>0||S.melNa;
     $('#ofpReview').innerHTML='<h3>Review S'+(target+1)+' · '+esc(p.flight)+'</h3><div class="ofp-rows">'+rows.join('')+'</div>'+
       (missing.length?'<p class="wx-amber">Not extracted: '+esc(missing.join(', '))+'. Review manually.</p>':'')+
-      (tech?'<details class="help-card" open><summary>Technical Conditions · shared across sectors</summary><p class="sub">'+esc((p.reg?'HZ-'+p.reg+' · ':'')+(p.melNa?'NO MEL/CDL':p.mel.map(m=>m.num+' CAT '+m.cat).join(', ')||'MEL/CDL not detected'))+'</p><label class="chk"><input type="checkbox" id="ofpTech" '+(techConflict?'':'checked')+'>Apply these technical fields to the shared card</label><p class="sub">Check registration, MEL/CDL title and (O) status, and OEB applicability in approved sources. OEBs are not inferred from the OFP.</p></details>':'')+
+      (tech?'<details class="help-card"><summary>Technical Conditions · shared across sectors</summary><p class="sub">'+esc((p.reg?'HZ-'+p.reg+' · ':'')+(p.melNa?'NO MEL/CDL':p.mel.map(m=>m.num+' CAT '+m.cat).join(', ')||'MEL/CDL not detected'))+'</p><label class="chk"><input type="checkbox" id="ofpTech" '+(techConflict?'':'checked')+'>Apply these technical fields to the shared card</label><p class="sub">Check registration, MEL/CDL title and (O) status, and OEB applicability in approved sources. OEBs are not inferred from the OFP.</p></details>':'')+
       '<p class="sub">Missing data will not be invented. Crew-decided fuel and unimported fields remain manual. Check planned figures against the PDF.</p><div class="row"><button class="btn on" id="ofpApply">Populate sector</button><button class="btn" id="ofpCancel">Cancel</button></div>';
     $('#ofpReview').hidden=false;$('#ofpStatus').textContent=file.name;
     $('#ofpCancel').onclick=()=>{pendingOFP=null;$('#ofpReview').hidden=true;renderOfpStatus()};
@@ -817,7 +826,7 @@ function applyOfp(){
   const applyTech=!!$('#ofpTech')?.checked;
   if(applyTech&&p.reg&&S.reg&&p.reg!==S.reg&&!confirm('Aircraft registration changes for the entire duty. Apply to the shared Technical Conditions card and clear its previous MEL/OEB and stand selections?'))return;
   const old=JSON.stringify(S);
-  if(changedRoute){S.sectors[target]={};delete S.ntDocs[target]}
+  if(changedRoute){S.sectors[target]={};delete S.ntDocs[target];delete ntImportMessages[target]}
   const cur=sec();
   // Remove stale values the previous import owned if the replacement no longer reports them.
   for(const [k,v] of Object.entries(cur.ofpMeta?.fields||{}))if(!(k in p.fields)&&cur[k]===v)delete cur[k];
@@ -893,7 +902,7 @@ function renderMel(){
   $('#melAdd').style.display=(S.melNa||S.mel.length>=3)?'none':'';
   $('#melList').classList.toggle('na',!!S.melNa);
   $('#melList').innerHTML=S.mel.map((m,i)=>`
-    <details class="mel" ${m.open!==false?'open':''} data-i="${i}">
+    <details class="mel" ${m.open===true?'open':''} data-i="${i}">
       <summary><span>MEL/CDL ${i+1}${m.num?': '+esc(m.num):''}${m.cat?' (Cat '+esc(m.cat)+')':''}${m.o?' (O)':''}</span><span>▾</span></summary>
       <div class="in">
         <div class="grid">
@@ -1016,7 +1025,7 @@ function renderDuty(){
 
 // Reset
 $('#reset').onclick=()=>{
-  if(confirm('Clear all typed information? If signed in, this also clears synced Cards data.')){S=blank();S.ntDocs={};S.duty={acc:true};save();refreshAll()}
+  if(confirm('Clear all typed information? If signed in, this also clears synced Cards data.')){S=blank();S.ntDocs={};S.duty={acc:true};ntImportMessages={};save();refreshAll();$$('#p-dispatch details[open]').forEach(d=>d.open=false)}
 };
 
 function refreshAll(){
@@ -1032,7 +1041,7 @@ cloud=window.CardsCloud.attach({
     const next={...blank(),...incoming,cur:S.cur,ntDocs:incoming.ntDocs||{},duty:incoming.duty||{acc:true}};
     if(!Array.isArray(next.mel)||!Array.isArray(next.oebs))return false;
     try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){return false}
-    S=next;refreshAll();return true;
+    S=next;S.mel.forEach(m=>m.open=false);ntImportMessages={};refreshAll();return true;
   }
 });
 renderMel();renderOeb();loadSector();
