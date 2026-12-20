@@ -55,3 +55,7 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
   Confirm that no broader permissive rules bypass this restriction, and test with two distinct accounts before operational use. Keep Briefings' own rules and documents unchanged.
 
 Tests: `node --test tests/*.test.js` uses synthetic OFP, NOTAM and weather fixtures. Real Mission Plus PDFs, CheckWX credentials, iPad/browser rendering and authenticated cross-device sync must be validated before any live use.
+
+### Future: iPadOS share workflow
+
+Offer instructions for a Shortcuts share-sheet action that saves PDF files to a local Cards/Inbox folder and opens the Cards PWA. iPadOS does not expose the same direct PWA file-receiving share target as a native app; the user still chooses the PDF in the import picker. Consider a native wrapper with a Share Extension for direct receipt later. Do not send flight-plan PDFs to a server just to bypass the share-sheet limitation.
