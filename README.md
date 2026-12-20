@@ -2,7 +2,7 @@
 
 Personal offline briefing cards for the A320: Dispatch, Cabin crew, Jumpseat, Departure and Arrival briefings, plus a GACAR 117 FDP / rest calculator.
 
-Installable web app (PWA). Open the GitHub Pages link once while online, then Add to Home Screen. After that it works offline. Everything typed stays on the device.
+Installable web app (PWA). Open the GitHub Pages link once while online, then Add to Home Screen. After that it works offline. In the 0.6.0 preview, optional Google sync and live weather require internet; otherwise data stays on the device.
 
 Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company procedure.
 
@@ -39,3 +39,19 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 - **0.2.1** All typed text is in capitals; the keyboard opens with caps on and autocorrect off.
 
 - **0.2.0** First release. Dispatch tab with 4 sector tabs, MEL/CDL, OEB, underload calculation, shared total fuel. Cabin tab filled from Dispatch, taxi times per sector. Short Jumpseat brief. Departure, Emergency and Arrival briefings copied from the paper cards. Airmanship visual style, works offline.
+
+## 0.6.0 preview — Cards workflow
+
+- Four sector buttons remain visible; the Dispatch cards open on demand. NOTAM and Weather legends, explanatory notes and OEB details are collapsible; Release is unchanged.
+- Import the Mission Plus Paper Flight Plan PDF into the **selected sector**. The Computer Flight Plan parser and PDF line reconstruction are reused from Airmanship Briefings, with a review step mapping only existing Cards fields. No inferred RTOM, special airports, MSA, tropopause, second alternate, crew-decided fuel or OEB applicability. For an imported route change, confirm before clearing the previous sector and its NOTAM document. Technical Conditions are shared by the duty; applying a different aircraft or MEL list requires review. MEL categories A–D are supported.
+- CheckWX: key stored under a separate device-local key, case preserved; reports are downloaded for departure, destination and both alternates, and the original METAR/TAF can be edited or expanded. The Briefings marginal-weather thresholds are reused (visibility ≤ 5,000 m or ceiling below 1,500 ft). Relevant TAF groups are a conservative aid, not a complete TAF interpretation; always read the original, check dates and verify applicability. External requests are excluded from offline caching.
+- Google sign-in / Firestore sync is an **unconfigured preview** until Firebase rules and sign-in are verified. The existing Briefings project configuration is reused, but Cards uses its own document collection `cardsUsers/{uid}`, never Briefings' `users/{uid}`. Only turn it on for data authorized for cloud storage. The CheckWX key is not part of the synced state. No data is transmitted unless sign-in is explicitly enabled; conflicts require selecting which copy to retain. A document-size guard preserves local data if the payload is too large.
+- Before enabling sync, in the owner-controlled Firebase project verify Google sign-in, authorized hosting domain, and add a rule alongside (not replacing) the existing rules:
+  ```
+  match /cardsUsers/{uid} {
+    allow read, write: if request.auth != null && request.auth.uid == uid;
+  }
+  ```
+  Confirm that no broader permissive rules bypass this restriction, and test with two distinct accounts before operational use. Keep Briefings' own rules and documents unchanged.
+
+Tests: `node --test tests/*.test.js` uses synthetic OFP, NOTAM and weather fixtures. Real Mission Plus PDFs, CheckWX credentials, iPad/browser rendering and authenticated cross-device sync must be validated before any live use.
