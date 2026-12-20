@@ -8,6 +8,8 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 ## Versions
 
+- **0.5.0** Dispatch: Legality, Technical Conditions, Sectors (including route and alternates), Weather, NOTAMs, Load Planning, Fuel Planning and Company Ops use consistent expandable headings; Release is unchanged. NOTAMs: local Mission Plus PDF import per sector, per-airport/FIR priority list with collapsible Other NOTAMs (original source numbering, no recognized items removed), compact expandable original text, runway/taxiway closure and FIR fuel/routing priority, UTC applicability with ±1 h proximity and conservative manual-review state. Original PDF and official briefing remain authoritative. The current parser is intended for text-based PDFs; scanned or unrecognized formats require manual review. No data is sent to a server.
+
 - **0.4.2** Dispatch: Legality documents list is collapsible (closed by default).
 
 - **0.4.1** FDP / REST tab: rest rules (117.25) rewritten from the OM (minimum 10 h and when it is longer), sign-off 30 minutes after blocks on (also shown in the limits), plus consecutive nights (117.27) and cancelled, on hold or delayed flights.

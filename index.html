@@ -140,6 +140,45 @@ dl.ab{margin:4px 0}
 dl.ab dt{font:600 15px/1.2 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-top:12px}
 dl.ab dd{margin:2px 0 0;font-size:14px}
 footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
+/* Dispatch primary titles use the same H2 style, with a native expandable section. */
+#p-dispatch .dispatch-section{margin:26px 0 0}
+#p-dispatch .dispatch-section>summary{display:block;list-style:none;cursor:pointer;border-radius:2px}
+#p-dispatch .dispatch-section>summary::-webkit-details-marker{display:none}
+#p-dispatch .dispatch-section>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#p-dispatch .dispatch-section>summary h2{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 4px}
+#p-dispatch .dispatch-toggle{flex:none;font:600 24px/1 var(--f-display);letter-spacing:0}
+#p-dispatch .dispatch-section>summary .dispatch-toggle::before{content:'+'}
+#p-dispatch .dispatch-section[open]>summary .dispatch-toggle::before{content:'−'}
+/* NOTAM briefing: independent palette for the aviation color convention. */
+.nt-panel{background:#101820;color:#fff;border:1px solid #354654;padding:14px;border-radius:4px}
+.nt-panel .sub{color:#acbed0}
+.nt-panel .btn{background:#253443;color:#fff;border-color:#516472}
+.nt-panel .btn.on{background:#12618d;border-color:#6dbce5}
+.nt-panel [hidden]{display:none!important}
+.nt-panel .btn.danger{color:#ff8f87}
+.nt-panel .nt-legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin:10px 0;font:600 12px var(--f-body)}
+.nt-red{color:#ff7770}.nt-magenta{color:#ff78f0}.nt-amber{color:#ffc766}.nt-white{color:#fff}.nt-review{color:#ffc766}
+.nt-panel .nt-list{max-height:65vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:auto;margin-top:10px}
+.nt-panel .nt-group{font:600 16px var(--f-display);text-transform:uppercase;letter-spacing:.05em;padding:8px 0;border-bottom:1px solid #40505e;margin-top:9px;color:#bfd9ed}
+.nt-panel details{border-bottom:1px solid #40505e}
+.nt-panel summary{cursor:pointer;padding:10px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;font:500 13px/1.5 var(--f-mono);list-style:none;overflow-wrap:anywhere}
+.nt-panel summary::-webkit-details-marker{display:none}
+.nt-panel summary:focus-visible{outline:2px solid #9bd8ff}
+.nt-panel .nt-expand{font:700 18px/1.2 var(--f-body);color:inherit;min-width:20px;text-align:center}
+.nt-panel details[open]>summary .nt-expand::before{content:'−'}.nt-panel details:not([open])>summary .nt-expand::before{content:'+'}
+.nt-panel .nt-other{margin:8px 0 14px;border:1px solid #40505e;border-radius:4px;background:#18232d}
+.nt-panel .nt-other>summary{font:600 13px/1.5 var(--f-body);color:#bed4e5;padding:10px}
+.nt-panel .nt-other-items{padding:0 10px 5px;border-top:1px solid #40505e}
+.nt-panel .nt-other-items>details:last-child{border-bottom:0}
+.nt-panel .nt-empty{padding:6px 4px;font:400 12px/1.5 var(--f-body);color:#acbed0}
+.nt-panel .nt-status{display:block;font:600 11px/1.5 var(--f-body);letter-spacing:.04em;margin-top:3px}
+.nt-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.6 var(--f-mono);background:#0a1118;padding:10px;color:#e4edf4;margin:0 0 10px}
+.nt-panel .nt-warn{color:#ffc766;margin:5px 0;font-size:13px}
+.nt-panel .nt-sectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0}
+.nt-panel .nt-sectors .btn{flex-direction:column;gap:4px;padding:8px 3px;min-height:54px}
+.nt-panel .nt-sectors small{font:400 10px var(--f-mono)}
+.nt-panel .nt-source{margin-top:10px}
+.nt-panel input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
@@ -157,10 +196,9 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 <main>
 <!-- ================= DISPATCH ================= -->
 <section class="page on" id="p-dispatch">
-  <h2>LEGALITY</h2>
-  <details class="mel">
-    <summary><span>Documents</span><span>▾</span></summary>
-    <div class="in"><ul class="rem">
+  <details class="dispatch-section" id="dispatch-legality">
+    <summary><h2>LEGALITY<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
+  <div class="card"><ul class="rem">
       <li>License</li>
       <li>Medical</li>
       <li>ELP</li>
@@ -170,9 +208,11 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <li>POI boarding pass</li>
     </ul>
   </div>
+
   </details>
 
-  <h2>TECHNICAL CONDITION</h2>
+  <details class="dispatch-section" id="dispatch-technical" open>
+    <summary><h2>TECHNICAL CONDITIONS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
       <label class="f">A/C registration<span class="pfx"><span>HZ-</span><input data-k="reg" maxlength="3" autocapitalize="characters"></span></label>
@@ -195,7 +235,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h2>SECTORS</h2>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-sectors" open>
+    <summary><h2>SECTORS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="sectors" id="secBtns"></div>
 
   <h3>Route planning</h3>
@@ -206,6 +249,9 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <div><label class="f">Destination<input data-s="dest"></label>
         <label class="chk"><input type="checkbox" data-s="destSp">Special airport</label></div>
       <label class="f">Flight time<input data-s="time" data-time inputmode="numeric"></label>
+      <label class="f">Flight date (UTC)<input data-s="ntDate" type="date"></label>
+      <label class="f">ETD (UTC)<input data-s="ntETD" data-time inputmode="numeric" placeholder="HH:MM"></label>
+      <label class="f">ETA (UTC)<input data-s="ntETA" data-time inputmode="numeric" placeholder="HH:MM"></label>
       <label class="f">Flight level<input data-s="fl"></label>
       <label class="f">Ground distance (NM)<input data-s="gd" inputmode="numeric"></label>
       <label class="f">Air distance (NM)<input data-s="ad" inputmode="numeric"></label>
@@ -227,7 +273,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h3>Weather</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-weather" open>
+    <summary><h2>WEATHER<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
     <div class="grid" style="margin-top:8px">
@@ -236,10 +285,32 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h3>NOTAMs (all sectors)</h3>
-  <div class="card"><textarea data-k="notams"></textarea></div>
+  </details>
 
-  <h3>Load planning</h3>
+  <details class="dispatch-section" id="dispatch-notams" open>
+    <summary><h2>NOTAMs<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
+  <div class="card nt-panel">
+    <div id="ntSectors" class="nt-sectors"></div>
+    <div id="ntFlight" class="sub"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn on" id="ntUpload">Import NOTAM PDF</button>
+      <input type="file" accept=".pdf,application/pdf" id="ntFile" aria-label="Import NOTAM PDF for selected sector" tabindex="-1">
+      <button type="button" class="btn danger" id="ntRemove" hidden>Remove PDF</button>
+    </div>
+    <div id="ntMessage" class="nt-warn" role="status" aria-live="polite"></div>
+    <div class="nt-legend">
+      <span class="nt-red">● Closure applicable</span><span class="nt-magenta">● Applicable</span>
+      <span class="nt-amber">● ±1 h / review</span><span class="nt-white">● Not applicable</span>
+    </div>
+    <div id="ntResults"></div>
+    <p class="sub">Personal briefing aid · NOTAM import is not operationally validated. Cross-check every section against the original PDF, current official briefing and company requirements. Review required ≠ not applicable.</p>
+  </div>
+  <div class="card"><label class="f">Additional notes (all sectors)<textarea data-k="notams"></textarea></label></div>
+
+  </details>
+
+  <details class="dispatch-section" id="dispatch-load" open>
+    <summary><h2>LOAD PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
       <label class="f">PAX (total)<input data-s="pax" inputmode="numeric"></label>
@@ -252,7 +323,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     <div class="calc" id="ul"><span>UNDERLOAD</span><span id="ulv">—</span></div>
   </div>
 
-  <h3>Fuel planning</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-fuel" open>
+    <summary><h2>FUEL PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid3">
       <label class="f">Total fuel<input data-s="fuel" inputmode="numeric"></label>
@@ -261,7 +335,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h2>COMPANY OPS</h2>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-company" open>
+    <summary><h2>COMPANY OPS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <ul class="rem">
       <li>Special airports: PIC is PF</li>
@@ -275,6 +352,8 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
           <ul><li>QFE</li><li>Tailwind</li><li>FAP</li></ul></li></ul></li>
     </ul>
   </div>
+
+  </details>
 
   <h2>RELEASE</h2>
   <div class="card"><ul class="rem"><li>Sign dispatch release</li></ul></div>
@@ -493,9 +572,11 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.4.2</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.5.0</footer>
 </main>
 
+<script src="vendor/pdf.min.js"></script>
+<script src="notams.js"></script>
 <script>
 (function(){
 const KEY='airmanship-dispatch-v1';
@@ -509,10 +590,10 @@ if(S.reg)S.reg=String(S.reg).replace(/^\s*HZ-?/i,'');
 if(S.trop||S.shear){if(!S.sectors[0].trop)S.sectors[0].trop=S.trop;if(!S.sectors[0].shear)S.sectors[0].shear=S.shear;delete S.trop;delete S.shear}
 
 // All typed text in capitals
-const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
+const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)if(k!=='ntDocs')o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
 upAll(S);
-document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]),textarea')){t.setAttribute('autocapitalize','characters');t.setAttribute('autocorrect','off');t.setAttribute('spellcheck','false')}},true);
-document.addEventListener('input',e=>{const t=e.target;if(!t.matches('input:not([type=checkbox]),textarea'))return;
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]),textarea')){t.setAttribute('autocapitalize','characters');t.setAttribute('autocorrect','off');t.setAttribute('spellcheck','false')}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]),textarea'))return;
   const v=t.value,u=v.toUpperCase();if(v!==u){const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(_){}}},true);
 
 // Time fields: digits only, colon added automatically (0134 -> 01:34)
@@ -549,7 +630,7 @@ function loadSector(){
     const v=sec()[el.dataset.s];
     if(el.type==='checkbox')el.checked=!!v; else el.value=v||'';
   });
-  calcUL(); renderSecBtns();
+  calcUL(); renderSecBtns(); renderNotams();
 }
 $$('[data-s]').forEach(el=>{
   const ev=el.type==='checkbox'?'change':'input';
@@ -559,6 +640,7 @@ $$('[data-s]').forEach(el=>{
     if(el.type!=='checkbox')$$(`[data-s="${k}"]`).forEach(o=>{if(o!==el)o.value=el.value});
     save(); calcUL();
     if(k==='orig'||k==='dest')renderSecBtns();
+    if(['orig','dest','time','ntDate','ntETD','ntETA','alt1','alt1t','alt2','alt2t'].includes(k))renderNotams();
   });
 });
 function filled(s){return !!(s.orig||s.dest)}
@@ -572,6 +654,90 @@ function calcUL(){
   if(t===null||r===null){$('#ulv').textContent='—';box.classList.remove('neg');return}
   const u=r-t-500; $('#ulv').textContent=fmt(u)+' kg'; box.classList.toggle('neg',u<0);
 }
+
+// NOTAM documents are assigned to the selected sector, never auto-assigned by route.
+const ntApi=window.CardsNotams;
+if(!S.ntDocs||typeof S.ntDocs!=='object')S.ntDocs={};
+let ntBusy=false;
+function ntSectorName(s,i){return 'S'+(i+1)+' '+(s.orig||'----')+'–'+(s.dest||'----')}
+function ntPersist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch(e){return false}
+}
+function renderNotams(){
+  const area=$('#ntResults'),d=S.ntDocs[S.cur],s=sec();
+  $('#ntSectors').innerHTML=S.sectors.map((x,i)=>'<button type="button" class="btn '+(i===S.cur?'on':'')+'" data-nt-sec="'+i+'">S'+(i+1)+'<small>'+esc((x.orig||'—')+'–'+(x.dest||'—'))+(S.ntDocs[i]?' • PDF':'')+'</small></button>').join('');
+  $$('[data-nt-sec]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.ntSec;save();loadSector()});
+  $('#ntFlight').textContent=ntSectorName(s,S.cur)+' · '+(s.ntDate||'Date UTC not set')+' · '+(s.ntETD||'ETD —')+' / '+(s.ntETA||'ETA from flight time if entered')+' UTC';
+  $('#ntRemove').hidden=!d; $('#ntUpload').disabled=ntBusy||!ntApi;
+  if(!d){area.innerHTML='<div class="sub">Import the PDF for this sector. For repeat routes, select each sector separately.</div>';return}
+  if(!ntApi){area.textContent='NOTAM processor unavailable; reload the app.';return}
+  const open=new Set([...area.querySelectorAll('details[open][data-nt-id]')].map(x=>x.dataset.ntId));
+  const doc=d.doc;
+  const mismatch=(doc.dep&&s.orig&&ntApi.airport(doc.dep)!==ntApi.airport(s.orig))||(doc.dest&&s.dest&&ntApi.airport(doc.dest)!==ntApi.airport(s.dest));
+  const warnings=[...(doc.warnings||[])];
+  if(mismatch)warnings.push('Source route differs from this sector. Confirm PDF assignment — classification withheld.');
+  if(!s.orig||!s.dest||!s.ntDate||!s.ntETD||(!s.ntETA&&!s.time))warnings.push('Complete the sector route, date UTC, ETD and ETA or flight time for time classification.');
+  if(doc.excl.length)warnings.push('Excluded by source briefing: '+doc.excl.join(', ')+'. Review source exclusions.');
+  // Compare each planned alternate with the imported source sections.
+  [s.alt1,s.alt2].filter(Boolean).forEach(code=>{
+    if(!doc.secs.some(x=>['alt','toalt','enr'].includes(x.key)&&[x.icao,x.iata].some(a=>a&&ntApi.airport(a)===ntApi.airport(code))))
+      warnings.push('Planned alternate '+code+' is not listed as an alternate in this PDF. Check coverage.');
+  });
+  const entries=doc.secs.map((section,si)=>({section,si,...ntApi.groupNotams(section,s,doc)}));
+  const total=entries.flatMap(x=>[...x.primary,...x.other]);
+  const active=total.filter(x=>x.result.state==='active').length,near=total.filter(x=>x.result.state==='near').length,review=total.filter(x=>x.result.state==='review').length;
+  let html='<div class="sub">'+esc(d.name)+' · '+doc.count+' NOTAMs'+(doc.flt?' · '+esc(doc.flt):'')+'<br>'+esc(doc.dep||'')+' '+esc(doc.dest||'')+(doc.win?' · Search window '+esc(doc.win):'')+'</div>';
+  html+='<div class="sub">'+active+' applicable · '+near+' near · '+review+' review · '+(total.length-active-near-review)+' not applicable</div>';
+  html+=warnings.map(w=>'<div class="nt-warn">'+esc(w)+'</div>').join('');
+  html+='<div class="nt-list">';
+  for(const {section,si,primary,other} of entries){
+    html+='<div class="nt-group">'+esc(({dep:'Departure',arr:'Destination',alt:'Alternate',toalt:'Take-off alternate',enr:'En-route alternate',fir:'FIR',unknown:'Unassigned'})[section.key]||section.key)+' '+esc(section.icao)+' '+esc(section.iata)+'</div>';
+    const renderItem=({it,result,n,index})=>{
+      const key=S.cur+'-'+si+'-'+index;
+      let line=ntApi.compact(it,section,n,result);
+      const time=ntApi.ntTimeShort(it);
+      if(time&&!line.includes(time))line+=' · '+time;
+      return '<details class="nt-'+result.color+'" data-nt-id="'+key+'" '+(open.has(key)?'open':'')+'><summary><span>'+esc(line)+'<span class="nt-status">('+result.label+')</span></span><span class="nt-expand" aria-hidden="true"></span></summary><pre>'+esc(it.raw)+'</pre></details>';
+    };
+    // Keep original source numbering/order, including non-consecutive relevant IDs.
+    html+=primary.map(renderItem).join('');
+    if(!primary.length)html+='<div class="nt-empty">'+(other.length?'No priority items identified. Review other NOTAMs.':'No entries extracted for this section. Verify the source.')+'</div>';
+    if(other.length){
+      const key=S.cur+'-'+si+'-other';
+      const applicable=other.filter(x=>x.result.state==='active').length;
+      const proximity=other.filter(x=>x.result.state==='near').length;
+      html+='<details class="nt-other" data-nt-id="'+key+'" '+(open.has(key)?'open':'')+'><summary><span>Other NOTAMs ('+other.length+')'+(applicable?' · '+applicable+' applicable':'')+(proximity?' · '+proximity+' near':'')+'</span><span class="nt-expand" aria-hidden="true"></span></summary><div class="nt-other-items">'+other.map(renderItem).join('')+'</div></details>';
+    }
+  }
+  html+='</div><details class="nt-source"><summary><span>Full extracted PDF text (cross-check)</span><span class="nt-expand" aria-hidden="true"></span></summary><pre>'+esc(doc.raw)+'</pre></details>';
+  area.innerHTML=html;
+}
+$('#ntUpload').onclick=()=>$('#ntFile').click();
+$('#ntFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file||ntBusy)return;
+  const target=S.cur,old=S.ntDocs[target];
+  if(old&&!confirm('Replace the NOTAM PDF for sector '+(target+1)+'?'))return;
+  ntBusy=true;renderNotams();$('#ntMessage').textContent='Reading '+file.name+' for S'+(target+1)+'…';
+  try{
+    const raw=await ntApi.readPdf(file),doc=ntApi.parse(raw);
+    if(!doc.count)throw new Error('No NOTAMs recognized. Scanned or unsupported PDF. Previous document retained.');
+    S.ntDocs[target]={name:file.name,doc};
+    if(!ntPersist()){
+      if(old)S.ntDocs[target]=old;else delete S.ntDocs[target];
+      throw new Error('Device storage full. Import was not saved; previous document retained.');
+    }
+    $('#ntMessage').textContent='Imported '+doc.count+' NOTAMs for S'+(target+1)+'. Compare with the original PDF.';
+  }catch(err){$('#ntMessage').textContent='Import failed: '+(err.message||err)}
+  finally{ntBusy=false;renderNotams()}
+};
+$('#ntRemove').onclick=()=>{
+  if(ntBusy||!S.ntDocs[S.cur]||!confirm('Remove the NOTAM PDF for this sector?'))return;
+  const old=S.ntDocs[S.cur];delete S.ntDocs[S.cur];
+  if(!ntPersist()){S.ntDocs[S.cur]=old;$('#ntMessage').textContent='Unable to save removal.'}
+  else $('#ntMessage').textContent='PDF removed for this sector.';
+  renderNotams();
+};
 
 // MEL / CDL
 function renderMel(){
