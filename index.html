@@ -156,7 +156,12 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 .nt-panel summary::-webkit-details-marker{display:none}
 .nt-panel summary:focus-visible{outline:2px solid #9bd8ff}
 .nt-panel .nt-expand{font:700 18px/1.2 var(--f-body);color:inherit;min-width:20px;text-align:center}
-.nt-panel details[open] .nt-expand::before{content:'−'}.nt-panel details:not([open]) .nt-expand::before{content:'+'}
+.nt-panel details[open]>summary .nt-expand::before{content:'−'}.nt-panel details:not([open])>summary .nt-expand::before{content:'+'}
+.nt-panel .nt-other{margin:8px 0 14px;border:1px solid #40505e;border-radius:4px;background:#18232d}
+.nt-panel .nt-other>summary{font:600 13px/1.5 var(--f-body);color:#bed4e5;padding:10px}
+.nt-panel .nt-other-items{padding:0 10px 5px;border-top:1px solid #40505e}
+.nt-panel .nt-other-items>details:last-child{border-bottom:0}
+.nt-panel .nt-empty{padding:6px 4px;font:400 12px/1.5 var(--f-body);color:#acbed0}
 .nt-panel .nt-status{display:block;font:600 11px/1.5 var(--f-body);letter-spacing:.04em;margin-top:3px}
 .nt-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.6 var(--f-mono);background:#0a1118;padding:10px;color:#e4edf4;margin:0 0 10px}
 .nt-panel .nt-warn{color:#ffc766;margin:5px 0;font-size:13px}
@@ -644,25 +649,35 @@ function renderNotams(){
   if(mismatch)warnings.push('Source route differs from this sector. Confirm PDF assignment — classification withheld.');
   if(!s.orig||!s.dest||!s.ntDate||!s.ntETD||(!s.ntETA&&!s.time))warnings.push('Complete the sector route, date UTC, ETD and ETA or flight time for time classification.');
   if(doc.excl.length)warnings.push('Excluded by source briefing: '+doc.excl.join(', ')+'. Review source exclusions.');
-  const ranks={active:0,near:1,review:2,out:3};
-  let n=0;
-  const entries=doc.secs.map((section,si)=>({section,items:section.items.map((it,ii)=>({it,result:ntApi.classify(it,section,s,doc),n:++n,key:S.cur+'-'+si+'-'+ii}))}));
-  const total=entries.flatMap(x=>x.items);
+  // Compare each planned alternate with the imported source sections.
+  [s.alt1,s.alt2].filter(Boolean).forEach(code=>{
+    if(!doc.secs.some(x=>['alt','toalt','enr'].includes(x.key)&&[x.icao,x.iata].some(a=>a&&ntApi.airport(a)===ntApi.airport(code))))
+      warnings.push('Planned alternate '+code+' is not listed as an alternate in this PDF. Check coverage.');
+  });
+  const entries=doc.secs.map((section,si)=>({section,si,...ntApi.groupNotams(section,s,doc)}));
+  const total=entries.flatMap(x=>[...x.primary,...x.other]);
   const active=total.filter(x=>x.result.state==='active').length,near=total.filter(x=>x.result.state==='near').length,review=total.filter(x=>x.result.state==='review').length;
   let html='<div class="sub">'+esc(d.name)+' · '+doc.count+' NOTAMs'+(doc.flt?' · '+esc(doc.flt):'')+'<br>'+esc(doc.dep||'')+' '+esc(doc.dest||'')+(doc.win?' · Search window '+esc(doc.win):'')+'</div>';
   html+='<div class="sub">'+active+' applicable · '+near+' near · '+review+' review · '+(total.length-active-near-review)+' not applicable</div>';
   html+=warnings.map(w=>'<div class="nt-warn">'+esc(w)+'</div>').join('');
   html+='<div class="nt-list">';
-  for(const {section,items} of entries){
-    if(!items.length)continue;
+  for(const {section,si,primary,other} of entries){
     html+='<div class="nt-group">'+esc(({dep:'Departure',arr:'Destination',alt:'Alternate',toalt:'Take-off alternate',enr:'En-route alternate',fir:'FIR',unknown:'Unassigned'})[section.key]||section.key)+' '+esc(section.icao)+' '+esc(section.iata)+'</div>';
-    items.sort((a,b)=>ranks[a.result.state]-ranks[b.result.state]||Number(b.result.priority)-Number(a.result.priority)||a.n-b.n);
-    for(const {it,result,n,key} of items){
+    const renderItem=({it,result,n,index})=>{
+      const key=S.cur+'-'+si+'-'+index;
       let line=ntApi.compact(it,section,n,result);
-      // Always show date/time when supplied, including taxiway closures and FIR notices.
-      let time=ntApi.ntTimeShort(it);
+      const time=ntApi.ntTimeShort(it);
       if(time&&!line.includes(time))line+=' · '+time;
-      html+='<details class="nt-'+result.color+'" data-nt-id="'+key+'" '+(open.has(key)?'open':'')+'><summary><span>'+esc(line)+'<span class="nt-status">('+result.label+')</span></span><span class="nt-expand" aria-hidden="true"></span></summary><pre>'+esc(it.raw)+'</pre></details>';
+      return '<details class="nt-'+result.color+'" data-nt-id="'+key+'" '+(open.has(key)?'open':'')+'><summary><span>'+esc(line)+'<span class="nt-status">('+result.label+')</span></span><span class="nt-expand" aria-hidden="true"></span></summary><pre>'+esc(it.raw)+'</pre></details>';
+    };
+    // Keep original source numbering/order, including non-consecutive relevant IDs.
+    html+=primary.map(renderItem).join('');
+    if(!primary.length)html+='<div class="nt-empty">'+(other.length?'No priority items identified. Review other NOTAMs.':'No entries extracted for this section. Verify the source.')+'</div>';
+    if(other.length){
+      const key=S.cur+'-'+si+'-other';
+      const applicable=other.filter(x=>x.result.state==='active').length;
+      const proximity=other.filter(x=>x.result.state==='near').length;
+      html+='<details class="nt-other" data-nt-id="'+key+'" '+(open.has(key)?'open':'')+'><summary><span>Other NOTAMs ('+other.length+')'+(applicable?' · '+applicable+' applicable':'')+(proximity?' · '+proximity+' near':'')+'</span><span class="nt-expand" aria-hidden="true"></span></summary><div class="nt-other-items">'+other.map(renderItem).join('')+'</div></details>';
     }
   }
   html+='</div><details class="nt-source"><summary><span>Full extracted PDF text (cross-check)</span><span class="nt-expand" aria-hidden="true"></span></summary><pre>'+esc(doc.raw)+'</pre></details>';
