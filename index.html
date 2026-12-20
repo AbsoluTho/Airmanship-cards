@@ -179,6 +179,16 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 .nt-panel .nt-sectors small{font:400 10px var(--f-mono)}
 .nt-panel .nt-source{margin-top:10px}
 .nt-panel input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.help-card{margin:8px 0;border-top:1px solid var(--line);padding:6px 0}
+.help-card>summary{cursor:pointer;color:var(--accent);font:600 14px var(--f-display);letter-spacing:.04em;padding:6px 0}
+.help-card p{margin:6px 0}.import-tools .row{margin-bottom:6px}
+#ofpReview{margin-top:10px}.ofp-rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:10px 0}
+.ofp-rows span{font-family:var(--f-mono);overflow-wrap:anywhere}
+.wx-report{border:1px solid var(--line);margin:8px 0;padding:8px}
+.wx-report>summary{cursor:pointer;font:600 16px var(--f-display);color:var(--accent)}
+.wx-report textarea{min-height:70px;font-size:13px;margin:4px 0 8px}
+.wx-report textarea.wx-amber,.wx-amber{color:#9a5c00;border-color:#b5751a}
+@media(prefers-color-scheme:dark){.wx-report textarea.wx-amber,.wx-amber{color:#ffc766;border-color:#ffc766}}
 </style>
 </head>
 <body>
@@ -196,6 +206,18 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 <main>
 <!-- ================= DISPATCH ================= -->
 <section class="page on" id="p-dispatch">
+  <div class="sectors" id="secBtns"></div>
+  <div class="card import-tools">
+    <div class="row">
+      <button type="button" class="btn on" id="ofpUpload">Import Flight Plan PDF</button>
+      <input type="file" id="ofpFile" accept="application/pdf,.pdf" hidden>
+      <button type="button" class="btn" id="openNotam">Import NOTAM PDF</button>
+    </div>
+    <div id="ofpStatus" class="sub" role="status" aria-live="polite"></div>
+    <div id="ofpReview" hidden></div>
+    <details class="help-card"><summary>Import information</summary><p class="sub">Choose the sector first. OFP values are planning figures; compare with the original document, actual loadsheet and approved company sources. Missing or uncertain fields must be manually reviewed. The PDF is processed locally.</p></details>
+  </div>
+  <details class="help-card card" id="cloudPanel"><summary>Cloud sync · Google</summary><div id="cloudBox"></div></details>
   <details class="dispatch-section" id="dispatch-legality">
     <summary><h2>LEGALITY<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card"><ul class="rem">
@@ -211,7 +233,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-technical" open>
+  <details class="dispatch-section" id="dispatch-technical">
     <summary><h2>TECHNICAL CONDITIONS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
@@ -237,9 +259,9 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-sectors" open>
+  <details class="dispatch-section" id="dispatch-sectors">
     <summary><h2>SECTORS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
-  <div class="sectors" id="secBtns"></div>
+  
 
   <h3>Route planning</h3>
   <div class="card">
@@ -257,8 +279,8 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <label class="f">Air distance (NM)<input data-s="ad" inputmode="numeric"></label>
       <label class="f">Highest MSA (ft)<input data-s="msa" inputmode="numeric"></label>
     </div>
-    <div class="note"><b>NOTE</b><div>Some longer flights may require checks of:
-      <ul class="rem"><li>Overflight permits</li><li>GPS interference</li><li>Escape routes</li></ul></div></div>
+    <details class="help-card"><summary>Longer flight considerations</summary><div>Some longer flights may require checks of:
+      <ul class="rem"><li>Overflight permits</li><li>GPS interference</li><li>Escape routes</li></ul></div></details>
   </div>
 
   <h3>Alternates</h3>
@@ -275,9 +297,17 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-weather" open>
+  <details class="dispatch-section" id="dispatch-weather">
     <summary><h2>WEATHER<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
+    <details class="help-card"><summary>Weather source · CheckWX API key</summary>
+      <label class="f">CheckWX API key<input id="wxKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your key"></label>
+      <p class="sub">Saved on this device only. Used to query CheckWX directly; never synced to Google.</p>
+    </details>
+    <div class="row"><button class="btn on" id="wxAll">Download all weather</button></div>
+    <div id="wxStatus" class="sub" role="status"></div>
+    <div id="wxReports"></div>
+    <details class="help-card"><summary>Weather colour legend</summary><p class="sub">Amber: visibility ≤ 5,000 m or ceiling below 1,500 ft in METAR or relevant TAF. If the period is unknown, review the full TAF. Check report validity and official weather; colours are not an operational decision.</p></details>
     <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
     <div class="grid" style="margin-top:8px">
       <label class="f">Tropopause FL<input data-s="trop"></label>
@@ -287,7 +317,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-notams" open>
+  <details class="dispatch-section" id="dispatch-notams">
     <summary><h2>NOTAMs<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card nt-panel">
     <div id="ntSectors" class="nt-sectors"></div>
@@ -298,18 +328,18 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <button type="button" class="btn danger" id="ntRemove" hidden>Remove PDF</button>
     </div>
     <div id="ntMessage" class="nt-warn" role="status" aria-live="polite"></div>
-    <div class="nt-legend">
+    <details class="help-card nt-help"><summary>NOTAM colour legend</summary><div class="nt-legend">
       <span class="nt-red">● Closure applicable</span><span class="nt-magenta">● Applicable</span>
       <span class="nt-amber">● ±1 h / review</span><span class="nt-white">● Not applicable</span>
-    </div>
+    </div></details>
     <div id="ntResults"></div>
-    <p class="sub">Personal briefing aid · NOTAM import is not operationally validated. Cross-check every section against the original PDF, current official briefing and company requirements. Review required ≠ not applicable.</p>
+    <details class="help-card"><summary>NOTAM import limitations</summary><p class="sub">Personal briefing aid · NOTAM import is not operationally validated. Cross-check every section against the original PDF, current official briefing and company requirements. Review required ≠ not applicable.</p></details>
   </div>
   <div class="card"><label class="f">Additional notes (all sectors)<textarea data-k="notams"></textarea></label></div>
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-load" open>
+  <details class="dispatch-section" id="dispatch-load">
     <summary><h2>LOAD PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
@@ -319,13 +349,13 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <label class="f">RTOM (kg)<input data-s="rtom" inputmode="numeric"></label>
       <label class="f">Landing weight (kg)<input data-s="lw" inputmode="numeric"></label>
     </div>
-    <div class="note"><b>NOTE</b><div>Underload minus 500 kg: never take off at the maximum RTOM. Underload = RTOM − TOM − 500 kg.</div></div>
+    <details class="help-card"><summary>Underload calculation</summary><p>Underload minus 500 kg: never take off at the maximum RTOM. Underload = RTOM − TOM − 500 kg.</p></details>
     <div class="calc" id="ul"><span>UNDERLOAD</span><span id="ulv">—</span></div>
   </div>
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-fuel" open>
+  <details class="dispatch-section" id="dispatch-fuel">
     <summary><h2>FUEL PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid3">
@@ -337,7 +367,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 
   </details>
 
-  <details class="dispatch-section" id="dispatch-company" open>
+  <details class="dispatch-section" id="dispatch-company">
     <summary><h2>COMPANY OPS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <ul class="rem">
@@ -572,11 +602,14 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Everything you type stays on this device. Version 0.5.0</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Local data unless you enable Google sync; weather requests go to CheckWX. Version 0.6.0-preview</footer>
 </main>
 
 <script src="vendor/pdf.min.js"></script>
 <script src="notams.js"></script>
+<script src="ofp.js"></script>
+<script src="weather.js"></script>
+<script src="cloud.js"></script>
 <script>
 (function(){
 const KEY='airmanship-dispatch-v1';
@@ -590,10 +623,10 @@ if(S.reg)S.reg=String(S.reg).replace(/^\s*HZ-?/i,'');
 if(S.trop||S.shear){if(!S.sectors[0].trop)S.sectors[0].trop=S.trop;if(!S.sectors[0].shear)S.sectors[0].shear=S.shear;delete S.trop;delete S.shear}
 
 // All typed text in capitals
-const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)if(k!=='ntDocs')o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
+const upAll=o=>{if(Array.isArray(o))return o.map(upAll);if(o&&typeof o==='object'){for(const k in o)if(!['ntDocs','ofpMeta','wx'].includes(k))o[k]=upAll(o[k]);return o}return typeof o==='string'?o.toUpperCase():o};
 upAll(S);
-document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]),textarea')){t.setAttribute('autocapitalize','characters');t.setAttribute('autocorrect','off');t.setAttribute('spellcheck','false')}},true);
-document.addEventListener('input',e=>{const t=e.target;if(!t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]),textarea'))return;
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]):not([type=password]),textarea')){t.setAttribute('autocapitalize','characters');t.setAttribute('autocorrect','off');t.setAttribute('spellcheck','false')}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]):not([type=password]),textarea'))return;
   const v=t.value,u=v.toUpperCase();if(v!==u){const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(_){}}},true);
 
 // Time fields: digits only, colon added automatically (0134 -> 01:34)
@@ -602,7 +635,8 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.hasAttribute||!t.ha
   t.value=d.length>2?d.slice(0,-2)+':'+d.slice(-2):d;
   t.classList.toggle('bad',d.length>2&&+d.slice(-2)>59);
 },true);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cloud=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));cloud?.changed()}catch(e){}};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isNaN(n)?null:n};
@@ -630,7 +664,7 @@ function loadSector(){
     const v=sec()[el.dataset.s];
     if(el.type==='checkbox')el.checked=!!v; else el.value=v||'';
   });
-  calcUL(); renderSecBtns(); renderNotams();
+  calcUL(); renderSecBtns(); renderNotams(); renderWeather(); renderOfpStatus();
 }
 $$('[data-s]').forEach(el=>{
   const ev=el.type==='checkbox'?'change':'input';
@@ -640,7 +674,7 @@ $$('[data-s]').forEach(el=>{
     if(el.type!=='checkbox')$$(`[data-s="${k}"]`).forEach(o=>{if(o!==el)o.value=el.value});
     save(); calcUL();
     if(k==='orig'||k==='dest')renderSecBtns();
-    if(['orig','dest','time','ntDate','ntETD','ntETA','alt1','alt1t','alt2','alt2t'].includes(k))renderNotams();
+    if(['orig','dest','time','ntDate','ntETD','ntETA','alt1','alt1t','alt2','alt2t'].includes(k)){renderNotams();renderWeather()}
   });
 });
 function filled(s){return !!(s.orig||s.dest)}
@@ -661,7 +695,7 @@ if(!S.ntDocs||typeof S.ntDocs!=='object')S.ntDocs={};
 let ntBusy=false;
 function ntSectorName(s,i){return 'S'+(i+1)+' '+(s.orig||'----')+'–'+(s.dest||'----')}
 function ntPersist(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  try{localStorage.setItem(KEY,JSON.stringify(S));cloud?.changed();return true}
   catch(e){return false}
 }
 function renderNotams(){
@@ -739,6 +773,120 @@ $('#ntRemove').onclick=()=>{
   renderNotams();
 };
 
+// OFP import: reuse Briefings parser; review the Cards-specific field mapping before writing.
+const ofpApi=window.CardsOFP;
+const labels={orig:'Origin',dest:'Destination',time:'Flight time',ntDate:'Date (UTC)',ntETD:'ETD (UTC)',ntETA:'ETA (UTC)',fl:'Flight level',gd:'Ground distance',ad:'Air distance',alt1:'Alternate 1',alt1t:'Alternate flight time',pax:'Passengers',fuel:'Total fuel (kg)',tom:'TOM (kg)',rtom:'RTOM (kg)',lw:'Landing weight (kg)',extra:'Extra fuel (kg)',shear:'Maximum shear'};
+let pendingOFP=null,ofpBusy=false;
+function renderOfpStatus(){
+  const meta=sec().ofpMeta;
+  if(!ofpBusy&&!pendingOFP)$('#ofpStatus').textContent=meta?'S'+(S.cur+1)+' · '+(meta.flight||meta.name)+' · imported OFP (reviewed by user)':'S'+(S.cur+1)+' · Choose the PDF for this sector';
+  if(pendingOFP&&pendingOFP.target!==S.cur){pendingOFP=null;$('#ofpReview').hidden=true}
+}
+$('#openNotam').onclick=()=>{$('#dispatch-notams').open=true;$('#ntFile').click()};
+$('#ofpUpload').onclick=()=>$('#ofpFile').click();
+$('#ofpFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file||ofpBusy)return;
+  const target=S.cur;
+  pendingOFP=null;$('#ofpReview').hidden=true;ofpBusy=true;$('#ofpUpload').disabled=true;
+  $('#ofpStatus').textContent='Reading '+file.name+' for S'+(target+1)+'…';
+  try{
+    const raw=await ofpApi.readPdf(file),p=ofpApi.mapCards(raw);
+    if(S.cur!==target)throw new Error('Sector changed while reading. Select it again and re-import.');
+    pendingOFP={p,name:file.name,target};
+    const s=sec(),rows=Object.entries(p.fields).map(([k,v])=>'<span>'+esc(labels[k]||k)+'</span><span>'+esc(v)+(s[k]&&s[k]!==v?' (was '+esc(s[k])+')':'')+'</span>');
+    const missing=p.missing.filter(k=>labels[k]).map(k=>labels[k]);
+    const tech=p.reg||p.mel.length||p.melNa;
+    const techConflict=!!(S.reg&&p.reg&&S.reg!==p.reg)||S.mel.length>0||S.melNa;
+    $('#ofpReview').innerHTML='<h3>Review S'+(target+1)+' · '+esc(p.flight)+'</h3><div class="ofp-rows">'+rows.join('')+'</div>'+
+      (missing.length?'<p class="wx-amber">Not extracted: '+esc(missing.join(', '))+'. Review manually.</p>':'')+
+      (tech?'<details class="help-card" open><summary>Technical Conditions · shared across sectors</summary><p class="sub">'+esc((p.reg?'HZ-'+p.reg+' · ':'')+(p.melNa?'NO MEL/CDL':p.mel.map(m=>m.num+' CAT '+m.cat).join(', ')||'MEL/CDL not detected'))+'</p><label class="chk"><input type="checkbox" id="ofpTech" '+(techConflict?'':'checked')+'>Apply these technical fields to the shared card</label><p class="sub">Check registration, MEL/CDL title and (O) status, and OEB applicability in approved sources. OEBs are not inferred from the OFP.</p></details>':'')+
+      '<p class="sub">Missing data will not be invented. Crew-decided fuel and unimported fields remain manual. Check planned figures against the PDF.</p><div class="row"><button class="btn on" id="ofpApply">Populate sector</button><button class="btn" id="ofpCancel">Cancel</button></div>';
+    $('#ofpReview').hidden=false;$('#ofpStatus').textContent=file.name;
+    $('#ofpCancel').onclick=()=>{pendingOFP=null;$('#ofpReview').hidden=true;renderOfpStatus()};
+    $('#ofpApply').onclick=applyOfp;
+  }catch(err){$('#ofpStatus').textContent='Import failed: '+(err.message||err)}
+  finally{ofpBusy=false;$('#ofpUpload').disabled=false}
+};
+function applyOfp(){
+  if(!pendingOFP||pendingOFP.target!==S.cur)return;
+  const {p,name,target}=pendingOFP,s=sec();
+  const changedRoute=(s.orig&&ntApi.airport(s.orig)!==ntApi.airport(p.fields.orig))||(s.dest&&ntApi.airport(s.dest)!==ntApi.airport(p.fields.dest));
+  if(changedRoute&&!confirm('This is a different route. Replace the sector and clear its previous manual fields, weather and NOTAM PDF?'))return;
+  if(!changedRoute&&s.ofpMeta&&!confirm('Replace previous imported OFP values for this sector? Review manually entered values after import.'))return;
+  const applyTech=!!$('#ofpTech')?.checked;
+  if(applyTech&&p.reg&&S.reg&&p.reg!==S.reg&&!confirm('Aircraft registration changes for the entire duty. Apply to the shared Technical Conditions card and clear its previous MEL/OEB and stand selections?'))return;
+  const old=JSON.stringify(S);
+  if(changedRoute){S.sectors[target]={};delete S.ntDocs[target]}
+  const cur=sec();
+  // Remove stale values the previous import owned if the replacement no longer reports them.
+  for(const [k,v] of Object.entries(cur.ofpMeta?.fields||{}))if(!(k in p.fields)&&cur[k]===v)delete cur[k];
+  Object.assign(cur,p.fields);
+  cur.ofpMeta={name,flight:p.flight,route:p.route,fields:{...p.fields}};
+  if(applyTech){
+    if(p.reg&&S.reg&&S.reg!==p.reg){S.mel=[];S.melNa=false;S.oebs=[];S.oebNa=false;S.oeb='';S.stand=''}
+    if(p.reg)S.reg=p.reg;
+    if(p.melNa||p.mel.length){
+      const previous=S.mel||[];
+      S.mel=p.mel.map(m=>({...previous.find(x=>x.num===m.num&&x.cat===m.cat),...m,open:false}));
+      S.melNa=p.melNa;
+    }
+  }
+  if(!ntPersist()){S=JSON.parse(old);$('#ofpStatus').textContent='Storage full. No change saved.';return}
+  pendingOFP=null;$('#ofpReview').hidden=true;
+  $$('[data-k]').forEach(el=>el.value=S[el.dataset.k]||'');renderMel();renderOeb();loadSector();
+  $('#ofpStatus').textContent='S'+(target+1)+' · '+(p.flight||name)+' · '+Object.keys(p.fields).length+' OFP fields populated. Cross-check source.';
+}
+
+// Weather: user key remains device-local and case-sensitive.
+const wxApi=window.CardsWeather,WXKEY='airmanship-cards.wxkey.v1';
+let wxBusy=false,wxKey='';
+try{wxKey=localStorage.getItem(WXKEY)||''}catch(e){}
+$('#wxKey').value=wxKey;
+$('#wxKey').oninput=e=>{wxKey=e.target.value.trim();try{localStorage.setItem(WXKEY,wxKey)}catch(e){}};
+const wxRoles=[['orig','Departure'],['dest','Destination'],['alt1','Alternate 1'],['alt2','Alternate 2']];
+function renderWeather(){
+  const s=sec(),area=$('#wxReports');
+  const open=new Set([...area.querySelectorAll('details[open]')].map(el=>el.dataset.wx));
+  const reports=s.wx||{};
+  $('#wxAll').disabled=wxBusy;
+  area.innerHTML=wxRoles.map(([k,label])=>{
+    const icao=ntApi.airport(s[k]),r=reports[k]?.icao===icao?reports[k]:{};
+    const ref=wxApi.refTime(s,k),rel=wxApi.relevant(r.taf,ref),met=wxApi.wxMarg(r.metar),taf=wxApi.wxMarg(rel||r.taf),alert=met.length||taf.length;
+    let body='<div class="row"><button class="btn" data-wxd="'+k+'" '+(wxBusy||!icao?'disabled':'')+'>Download</button></div>';
+    if(r.at)body+='<p class="sub">Retrieved '+esc(r.at)+' · METAR '+esc(wxApi.metarDayTime(r.metar)||'time unavailable')+'Z</p>';
+    if(alert)body+='<p class="wx-amber">Marginal weather — '+esc([...met,...taf].join('; '))+'</p>';
+    body+='<label class="f">METAR<textarea data-wxedit="'+k+':metar" class="'+(met.length?'wx-amber':'')+'" rows="2">'+esc(r.metar||'')+'</textarea></label>'+
+      '<label class="f">TAF<textarea data-wxedit="'+k+':taf" class="'+(taf.length?'wx-amber':'')+'" rows="3">'+esc(r.taf||'')+'</textarea></label>'+
+      (r.taf?'<details class="help-card"><summary>TAF at flight time (UTC)</summary><p class="sub">'+esc(rel||'Time or TAF validity unresolved. Review full TAF.')+'</p></details>':'');
+    return '<details class="wx-report" data-wx="'+k+'" '+(open.has(k)?'open':'')+'><summary>'+label+' · '+esc(icao||'—')+(alert?' <span class="wx-amber"> · CHECK WEATHER</span>':'')+'</summary>'+body+'</details>';
+  }).join('');
+  $$('[data-wxd]').forEach(b=>b.onclick=()=>downloadWx([b.dataset.wxd]));
+  $$('[data-wxedit]').forEach(el=>el.onchange=()=>{const [k,type]=el.dataset.wxedit.split(':');s.wx=s.wx||{};const icao=ntApi.airport(s[k]);if(!/^[A-Z]{4}$/.test(icao))return;if(s.wx[k]?.icao!==icao)s.wx[k]={icao};s.wx[k][type]=el.value.trim().toUpperCase();delete s.wx[k].at;save();renderWeather()});
+}
+async function downloadWx(roles){
+  if(wxBusy)return;
+  if(!wxKey){$('#wxStatus').textContent='Add your CheckWX API key first.';$('#wxKey').closest('details').open=true;return}
+  const target=S.cur,s=sec(),key=wxKey,map=roles.map(k=>[k,ntApi.airport(s[k])]).filter(([,ic])=>/^[A-Z]{4}$/.test(ic));
+  if(!map.length){$('#wxStatus').textContent='Enter airport ICAOs or import an OFP first.';return}
+  wxBusy=true;renderWeather();$('#wxStatus').textContent='Downloading weather for S'+(target+1)+'…';
+  try{
+    const unique=[...new Set(map.map(x=>x[1]))],results=await Promise.all(unique.map(ic=>wxApi.download(ic,key)));
+    if(S.sectors[target]!==s)throw new Error('Sector changed; download discarded.');
+    s.wx=s.wx||{};const got=[];
+    for(const [k,ic] of map){
+      if(ntApi.airport(s[k])!==ic)continue;
+      const value=results.find(r=>r.icao===ic);
+      // Do not present stale previous reports as fresh if a new download fails.
+      s.wx[k]=value;
+      got.push(ic+' '+(value.metar?'METAR':'NO METAR')+' / '+(value.taf?'TAF':'NO TAF'));
+    }
+    save();$('#wxStatus').textContent=got.join(' · ')+'. Verify report times and validity.';
+  }catch(e){$('#wxStatus').textContent='Weather unavailable. Check connection, key and original source.'}
+  finally{wxBusy=false;renderWeather()}
+}
+$('#wxAll').onclick=()=>downloadWx(wxRoles.map(x=>x[0]));
+
 // MEL / CDL
 function renderMel(){
   $('#melNa').classList.toggle('on',!!S.melNa);
@@ -751,7 +899,7 @@ function renderMel(){
         <div class="grid">
           <label class="f">MEL / CDL number<input data-m="num" value="${esc(m.num)}"></label>
           <div><div class="sub" style="font-size:12px">Category</div>
-            <div class="seg" style="margin-top:4px">${['A','B','C'].map(c=>`<button class="btn ${m.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div></div>
+            <div class="seg" style="margin-top:4px">${['A','B','C','D'].map(c=>`<button class="btn ${m.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div></div>
         </div>
         <label class="f" style="margin-top:8px">Title<input data-m="title" value="${esc(m.title)}"></label>
         <div class="row" style="margin-top:8px;justify-content:space-between">
@@ -762,7 +910,7 @@ function renderMel(){
     </details>`).join('');
   $$('#melList details').forEach(d=>{
     const i=+d.dataset.i, m=S.mel[i];
-    d.addEventListener('toggle',()=>{m.open=d.open;save()});
+    d.addEventListener('toggle',()=>{if(m.open!==d.open){m.open=d.open;save()}});
     d.querySelectorAll('[data-m]').forEach(el=>{
       el.addEventListener(el.type==='checkbox'?'change':'input',()=>{
         m[el.dataset.m]=el.type==='checkbox'?el.checked:el.value;save();
@@ -779,14 +927,14 @@ $('#melAdd').onclick=()=>{if(S.mel.length<3){S.mel.forEach(m=>m.open=false);S.me
 
 // OEB
 const OEBS=[
- {id:'62',c:'r',t:'OEB 62 · AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT',p:['ECAM entry: AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT','Do not switch off all the bleed air consumers of the affected side as the ECAM requests; alternative procedure']},
- {id:'63',c:'r',t:'OEB 63 · Dual loss of RMP data synchronization',p:['Loss of control of radio communication, transponder or standby navigation','No ECAM entry','CB resets to re-establish the RMPs and AMU','If unsuccessful: RMP 3 is the only alternative','With RMP 3 only, aural alerts through all boomsets']},
- {id:'64',c:'w',t:'OEB 64 · ENG 1(2) EGT OVER LIMIT',p:['ECAM entry','Alternative procedure to keep the engine running if EGT goes back below the red limit after thrust is reduced manually']}];
+ {id:'62',c:'r',ecam:'YES',t:'OEB 62 · AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT',p:['ECAM entry: AIR ENG 1(2) BLEED FAULT or AIR ENG 1+2 BLEED FAULT','Do not switch off all the bleed air consumers of the affected side as the ECAM requests; alternative procedure']},
+ {id:'63',c:'r',ecam:'NO',t:'OEB 63 · DUAL LOSS OF RMP DATA SYNCHRONIZATION LEADING TO LOSS OF CONTROL OF RADIO COMMUNICATION, TRANSPONDER OR STANDBY NAVIGATION',p:['Loss of control of radio communication, transponder or standby navigation','No ECAM entry','CB resets to re-establish the RMPs and AMU','If unsuccessful: RMP 3 is the only alternative','With RMP 3 only, aural alerts through all boomsets']},
+ {id:'64',c:'w',ecam:'YES',t:'OEB 64 · ENG 1(2) EGT OVER LIMIT',p:['ECAM entry','Alternative procedure to keep the engine running if EGT goes back below the red limit after thrust is reduced manually']}];
 if(!Array.isArray(S.oebs))S.oebs=[];
-$('#oebList').innerHTML=OEBS.map(o=>`<label class="oeb-i"><input type="checkbox" data-oeb="${o.id}"><div>
-  <div class="h"><span class="tag ${o.c}">${o.c==='r'?'RED':'WHITE'}</span>${o.t}</div>
-  <ul class="rem">${o.p.map(x=>`<li>${x}</li>`).join('')}</ul></div></label>`).join('')+
-  '<div class="sub" style="margin-top:6px">Issue 1.0 each. Check the eQRH OEB section for your aircraft before every flight.</div>';
+$('#oebList').innerHTML=OEBS.map(o=>`<div class="oeb-i"><input type="checkbox" aria-label="Select OEB ${o.id}" data-oeb="${o.id}"><div>
+  <div class="h"><span class="tag ${o.c}">${o.c==='r'?'RED':'WHITE'}</span>${o.t} <span class="sub">· ECAM ${o.ecam}</span></div>
+  <details class="help-card"><summary>ECAM entry / details</summary><ul class="rem">${o.p.map(x=>`<li>${x}</li>`).join('')}</ul></details></div></div>`).join('')+
+  '<details class="help-card"><summary>OEB reference</summary><div class="sub">Check the current eQRH OEB section for your aircraft before every flight. Selection is manual; this list is not an applicability determination.</div></details>';
 $$('[data-oeb]').forEach(c=>c.addEventListener('change',()=>{
   S.oebs=$$('[data-oeb]').filter(x=>x.checked).map(x=>x.dataset.oeb);save();renderOeb()}));
 function renderOeb(){
@@ -868,9 +1016,25 @@ function renderDuty(){
 
 // Reset
 $('#reset').onclick=()=>{
-  if(confirm('Clear all typed information?')){S=blank();save();location.reload()}
+  if(confirm('Clear all typed information? If signed in, this also clears synced Cards data.')){S=blank();S.ntDocs={};S.duty={acc:true};save();refreshAll()}
 };
 
+function refreshAll(){
+  $$('[data-k]').forEach(el=>el.value=S[el.dataset.k]||'');
+  $('#dRep').value=D().rep||'';$('#dRel').value=D().rel||'';$('#dAcc').checked=D().acc!==false;
+  pendingOFP=null;$('#ofpReview').hidden=true;
+  renderMel();renderOeb();loadSector();renderCabin();renderDuty();
+}
+cloud=window.CardsCloud.attach({
+  box:$('#cloudBox'),getState:()=>S,
+  hasData:s=>!!(s.reg||s.stand||s.oeb||s.oebs?.length||s.mel?.length||s.melNa||s.oebNa||s.notams||s.sectors.some(x=>Object.keys(x).length)||Object.keys(s.ntDocs||{}).length||s.duty?.rep||s.duty?.rel),
+  adopt:incoming=>{
+    const next={...blank(),...incoming,cur:S.cur,ntDocs:incoming.ntDocs||{},duty:incoming.duty||{acc:true}};
+    if(!Array.isArray(next.mel)||!Array.isArray(next.oebs))return false;
+    try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){return false}
+    S=next;refreshAll();return true;
+  }
+});
 renderMel();renderOeb();loadSector();
 
 // Offline support
