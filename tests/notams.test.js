@@ -57,5 +57,32 @@ assert.equal(n.temporal({b:'2612200000',c:'2612222359',d:'MON 2300-0300',e:'TEST
 assert.equal(n.temporal({b:'2612200000',c:'2612222359',d:'0800-0900',e:'TEST'},w),'out');
 assert.equal(n.parse('A1111/26 NOTAMN\nA) OEJN B) 2612200000 C) 2612222359\nE) TEST').count,1);
 assert.equal(n.parse('No extractable content').count,0);
+// Priority grouping is independent for each source section, and never drops recognized records.
+const grouped=doc.secs.map(section=>n.groupNotams(section,s,doc));
+assert.deepEqual(grouped[0].primary.map(x=>x.n),[1,3]);
+assert.deepEqual(grouped[0].other.map(x=>x.n),[2]);
+assert.deepEqual(grouped[1].primary.map(x=>x.n),[1]); // ambiguous daily schedule remains visible
+assert.deepEqual(grouped[2].primary.map(x=>x.n),[1,2]); // FIR fuel and applicable direction
+assert.deepEqual(grouped[2].other.map(x=>x.n),[3]); // other route still accessible
+assert.equal(grouped.reduce((sum,g)=>sum+g.primary.length+g.other.length,0),doc.count);
+const valid={id:'A2000/26',kind:'N',b:'2612200000',c:'2612222359',d:'',e:'ADMINISTRATIVE NOTICE',q:'QXXXX',raw:'TEST ONLY'};
+const secAlt={key:'alt',icao:'OEMA',iata:'MED',items:[
+  {...valid,n:1,e:'RWY 17 CLSD',q:'QMRLC'},
+  {...valid,n:2},
+  {...valid,n:3},
+  {...valid,n:4,e:'TWY A CLSD',q:'QMXLC'},
+  {...valid,n:5,e:'ILS U/S',q:'QICAS'},
+  {...valid,n:6},
+  {...valid,n:7},
+  {...valid,n:8,e:'RWY 35 RESTR',q:'QMRLR'}
+]};
+const altPlan={...s,alt1:'MED',alt1t:'01:00',alt2:'TUU',alt2t:'00:40'};
+const alts=n.groupNotams(secAlt,altPlan,doc);
+assert.deepEqual(alts.primary.map(x=>x.n),[1,4,5,8]);
+assert.deepEqual(alts.other.map(x=>x.n),[2,3,6,7]);
+assert(alts.other.every(x=>x.result.color==='magenta')); // relevance and applicability independent
+const secondAlt={key:'alt',icao:'OETB',iata:'TUU',items:[{...valid,n:1,e:'TWY D CLSD',q:'QMXLC'}]};
+assert.equal(n.groupNotams(secondAlt,altPlan,doc).primary[0].result.color,'red');
+assert.equal(n.groupNotams(secondAlt,{...altPlan,alt2t:''},doc).primary[0].result.state,'review');
 console.log('NOTAM tests passed — synthetic fixtures only.');
 module.exports=f;
