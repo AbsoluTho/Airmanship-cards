@@ -2,7 +2,7 @@
 
 Personal offline briefing cards for the A320: Dispatch, Cabin crew, Jumpseat, Departure and Arrival briefings, plus a GACAR 117 FDP / rest calculator.
 
-Installable web app (PWA). Open the GitHub Pages link once while online, then Add to Home Screen. After that it works offline. In the 0.6.0 preview, optional Google sync and live weather require internet; otherwise data stays on the device.
+Installable web app (PWA). Open the GitHub Pages link once while online, then Add to Home Screen. After that it works offline. In version 0.6.0, optional Google sync and live weather require internet; otherwise data stays on the device.
 
 Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company procedure.
 
@@ -40,8 +40,9 @@ Unofficial personal aid. Does not replace the FCOM, FCTM, OM-A or any company pr
 
 - **0.2.0** First release. Dispatch tab with 4 sector tabs, MEL/CDL, OEB, underload calculation, shared total fuel. Cabin tab filled from Dispatch, taxi times per sector. Short Jumpseat brief. Departure, Emergency and Arrival briefings copied from the paper cards. Airmanship visual style, works offline.
 
-## 0.6.0 preview — Cards workflow
+## 0.6.0 — Cards workflow
 
+- The app version is visible in the sticky top header. Import Flight Plans & NOTAMs is the first Dispatch card, above Legality, and starts collapsed.
 - Four sector buttons remain visible; the Dispatch cards open on demand. NOTAM and Weather legends, explanatory notes and OEB details are collapsible; Release is unchanged.
 - Import the Mission Plus Paper Flight Plan PDF into the **selected sector**. The Computer Flight Plan parser and PDF line reconstruction are reused from Airmanship Briefings, with a review step mapping only existing Cards fields. No inferred RTOM, special airports, MSA, tropopause, second alternate, crew-decided fuel or OEB applicability. For an imported route change, confirm before clearing the previous sector and its NOTAM document. Technical Conditions are shared by the duty; applying a different aircraft or MEL list requires review. MEL categories A–D are supported.
 - CheckWX: key stored under a separate device-local key, case preserved; reports are downloaded for departure, destination and both alternates, and the original METAR/TAF can be edited or expanded. The Briefings marginal-weather thresholds are reused (visibility ≤ 5,000 m or ceiling below 1,500 ft). Relevant TAF groups are a conservative aid, not a complete TAF interpretation; always read the original, check dates and verify applicability. External requests are excluded from offline caching.
