@@ -140,6 +140,15 @@ dl.ab{margin:4px 0}
 dl.ab dt{font:600 15px/1.2 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-top:12px}
 dl.ab dd{margin:2px 0 0;font-size:14px}
 footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
+/* Dispatch primary titles use the same H2 style, with a native expandable section. */
+#p-dispatch .dispatch-section{margin:26px 0 0}
+#p-dispatch .dispatch-section>summary{display:block;list-style:none;cursor:pointer;border-radius:2px}
+#p-dispatch .dispatch-section>summary::-webkit-details-marker{display:none}
+#p-dispatch .dispatch-section>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#p-dispatch .dispatch-section>summary h2{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 4px}
+#p-dispatch .dispatch-toggle{flex:none;font:600 24px/1 var(--f-display);letter-spacing:0}
+#p-dispatch .dispatch-section>summary .dispatch-toggle::before{content:'+'}
+#p-dispatch .dispatch-section[open]>summary .dispatch-toggle::before{content:'−'}
 /* NOTAM briefing: independent palette for the aviation color convention. */
 .nt-panel{background:#101820;color:#fff;border:1px solid #354654;padding:14px;border-radius:4px}
 .nt-panel .sub{color:#acbed0}
@@ -187,10 +196,9 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 <main>
 <!-- ================= DISPATCH ================= -->
 <section class="page on" id="p-dispatch">
-  <h2>LEGALITY</h2>
-  <details class="mel">
-    <summary><span>Documents</span><span>▾</span></summary>
-    <div class="in"><ul class="rem">
+  <details class="dispatch-section" id="dispatch-legality">
+    <summary><h2>LEGALITY<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
+  <div class="card"><ul class="rem">
       <li>License</li>
       <li>Medical</li>
       <li>ELP</li>
@@ -200,9 +208,11 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <li>POI boarding pass</li>
     </ul>
   </div>
+
   </details>
 
-  <h2>TECHNICAL CONDITION</h2>
+  <details class="dispatch-section" id="dispatch-technical" open>
+    <summary><h2>TECHNICAL CONDITIONS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
       <label class="f">A/C registration<span class="pfx"><span>HZ-</span><input data-k="reg" maxlength="3" autocapitalize="characters"></span></label>
@@ -225,7 +235,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h2>SECTORS</h2>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-sectors" open>
+    <summary><h2>SECTORS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="sectors" id="secBtns"></div>
 
   <h3>Route planning</h3>
@@ -260,7 +273,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h3>Weather</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-weather" open>
+    <summary><h2>WEATHER<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <ul class="rem"><li>Jeppesen FD Pro weather</li><li>Mission Plus weather</li></ul>
     <div class="grid" style="margin-top:8px">
@@ -269,7 +285,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h3>NOTAMs (all sectors)</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-notams" open>
+    <summary><h2>NOTAMs<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card nt-panel">
     <div id="ntSectors" class="nt-sectors"></div>
     <div id="ntFlight" class="sub"></div>
@@ -284,11 +303,14 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
       <span class="nt-amber">● ±1 h / review</span><span class="nt-white">● Not applicable</span>
     </div>
     <div id="ntResults"></div>
-    <p class="sub">Personal briefing aid. Check original NOTAMs, current official briefing and company requirements. Review required ≠ not applicable.</p>
+    <p class="sub">Personal briefing aid · NOTAM import is not operationally validated. Cross-check every section against the original PDF, current official briefing and company requirements. Review required ≠ not applicable.</p>
   </div>
   <div class="card"><label class="f">Additional notes (all sectors)<textarea data-k="notams"></textarea></label></div>
 
-  <h3>Load planning</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-load" open>
+    <summary><h2>LOAD PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid">
       <label class="f">PAX (total)<input data-s="pax" inputmode="numeric"></label>
@@ -301,7 +323,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     <div class="calc" id="ul"><span>UNDERLOAD</span><span id="ulv">—</span></div>
   </div>
 
-  <h3>Fuel planning</h3>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-fuel" open>
+    <summary><h2>FUEL PLANNING<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <div class="grid3">
       <label class="f">Total fuel<input data-s="fuel" inputmode="numeric"></label>
@@ -310,7 +335,10 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
     </div>
   </div>
 
-  <h2>COMPANY OPS</h2>
+  </details>
+
+  <details class="dispatch-section" id="dispatch-company" open>
+    <summary><h2>COMPANY OPS<span class="dispatch-toggle" aria-hidden="true"></span></h2></summary>
   <div class="card">
     <ul class="rem">
       <li>Special airports: PIC is PF</li>
@@ -324,6 +352,8 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
           <ul><li>QFE</li><li>Tailwind</li><li>FAP</li></ul></li></ul></li>
     </ul>
   </div>
+
+  </details>
 
   <h2>RELEASE</h2>
   <div class="card"><ul class="rem"><li>Sign dispatch release</li></ul></div>
