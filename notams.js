@@ -249,6 +249,8 @@ function classify(it,section,s,doc){
   const closure=/^QM(?:R|X|Y)(?:LC|LI|LN)$/.test(q)||/\b(?:RWYS?|RUNWAYS?|TWYS?|TAXIWAYS?|TXL)\b[^.;\n]{0,180}\b(?:CLSD|CLOSED)\b/i.test(e)||/\b(?:CLSD|CLOSED)\b[^.;\n]{0,70}\b(?:RWYS?|RUNWAYS?|TWYS?|TAXIWAYS?)\b/i.test(e);
   const movement=/^QM(?:R|X|Y)/.test(q)||/\b(?:RWYS?|RUNWAYS?|TWYS?|TAXIWAYS?|TXL)\b/i.test(e);
   const fuel=fir&&/\bFUEL\b/i.test(e);
+  // Keep clearly safety-significant restrictions visible even outside the requested topic shortlist.
+  const criticalScope=/^Q(?:FA|FF|I[A-Z]|N[A-Z]|PI|PD|PA|PM|PU|RR|RP|RD|RT|AR)(?:LC|LI|LN|AS|AU|AW|LP|LR|AL|CA|LW|LT)$/.test(q);
   const route=fir&&(/^QAR/.test(q)||/\b(?:RTE|RTES|ROUTE|ROUTES|ROUTING|REROUTE|REROUTING)\b/i.test(e));
   const names=Object.entries(ALIASES).flatMap(([icao,aliases])=>aliases.map(a=>({icao,a}))).sort((a,b)=>b.a.length-a.a.length);
   const tokens=names.map(x=>x.a).join('|');
@@ -268,7 +270,7 @@ function classify(it,section,s,doc){
     state=exclusive?'out':'review';
   }
   if(docWindow&&w&&(w[0]<docWindow[0]||w[1]>docWindow[1]))state='review';
-  return {state,closure,movement,fuel,route,routeMatch,priority:movement||fuel||route,
+  return {state,closure,movement,fuel,route,routeMatch,priority:movement||fuel||route||criticalScope,
     color:state==='active'?(closure?'red':'magenta'):state==='near'?'amber':state==='out'?'white':'review',
     label:state==='active'?'APPLICABLE':state==='near'?'NEAR OPERATION':state==='out'?'NOT APPLICABLE':'REVIEW REQUIRED'};
 }
@@ -317,16 +319,29 @@ async function readPdf(file){
   }}finally{await pdf.destroy()}
   return out.join('\n');
 }
+// Relevance controls grouping only, never source visibility or applicability colors.
+// Unknown/ambiguous scope or schedules stay in the primary list for manual review.
+function groupNotams(section,sector,doc){
+  const primary=[],other=[];
+  section.items.forEach((it,index)=>{
+    const result=classify(it,section,sector,doc);
+    const n=Number.isInteger(it.n)&&it.n>0?it.n:index+1;
+    const row={it,result,n,index};
+    const show=result.state==='review'||(result.priority&&result.state!=='out');
+    (show?primary:other).push(row);
+  });
+  return {primary,other};
+}
 function compact(it,section,n,result){
   let line=ntSumLine(it,n).replace(String(it.id).split('/')[0],it.id);
   if(result.movement||result.fuel||result.route){
     // Preserve the complete operational clauses including conditions and exceptions.
     line='#'+n+' '+it.id+' - '+(result.fuel?'FUEL · ':result.route?'ROUTING · ':'')+(it.e||ntShort(it));
   }
-  if(!result.priority&&it.e){const first=it.e.split(/\.\s+/)[0];line+=' · '+first.slice(0,180)+(first.length>180?'…':'')}
+  if(!result.movement&&!result.fuel&&!result.route&&it.e){const first=it.e.split(/\.\s+/)[0];line+=' · '+first.slice(0,180)+(first.length>180?'…':'')}
   if(!result.closure&&result.priority&&result.routeMatch)line+=' [SECTOR ROUTE]';
   return line;
 }
-const api={parse,readPdf,classify,compact,windowFor,temporal,airport,ntTimeShort};
+const api={parse,readPdf,classify,groupNotams,compact,windowFor,temporal,airport,ntTimeShort};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CardsNotams=api;
 })(typeof window!=='undefined'?window:globalThis);
