@@ -33,6 +33,9 @@
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:10;background:var(--bg);padding:env(safe-area-inset-top) 0 0}
+.app-bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 16px 2px}
+.app-name{font:600 15px/1.2 var(--f-display);letter-spacing:.04em;color:var(--ink2)}
+.app-version{font:500 12px/1.2 var(--f-mono);color:var(--accent);white-space:nowrap}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);max-width:1000px;margin:0 auto;padding:0 8px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:13px 14px 10px;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;
@@ -194,6 +197,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
 </head>
 <body>
 <header>
+  <div class="app-bar"><span class="app-name">Airmanship Cards</span><span class="app-version" id="appVersion">v0.6.0</span></div>
   <nav class="tabs" id="tabs">
     <button class="tab on" data-p="dispatch">DISPATCH</button>
     <button class="tab" data-p="cabin">CABIN</button>
@@ -607,7 +611,7 @@ footer{color:var(--ink3);font-size:12px;margin-top:30px;border-top:1px solid var
   </details>
 </section>
 
-<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Local data unless you enable Google sync; weather requests go to CheckWX. Version 0.6.0-preview</footer>
+<footer>Personal briefing aid. Does not replace the FCOM, FCTM, OM-A or any company procedure. Local data unless you enable Google sync; weather requests go to CheckWX. Version 0.6.0</footer>
 </main>
 
 <script src="vendor/pdf.min.js"></script>
